@@ -344,21 +344,98 @@ var gasUrl = 'https://script.google.com/macros/s/AKfycbyq-ABXvdsR_a7uWB59A0hEo2X
 var selectedFiles = [];
 const fileInput = document.getElementById('fileInput');
 const previewsContainer = document.getElementById('previews');
+const uploadField = fileInput ? fileInput.closest('.field') : null;
+const clipboardInput = document.getElementById('clipboardInput');
+const previewsPanel = document.getElementById('previewsCont');
+const dropHint = document.getElementById('dropHint');
+
+function addSelectedFiles(newFiles) {
+  const imageFiles = Array.from(newFiles).filter((file) => file && file.type.startsWith('image/'));
+  if (imageFiles.length === 0) return;
+
+  const isPremium = localStorage.getItem('premium') === 'true';
+  const maxFiles = isPremium ? 6 : 3;
+  if (selectedFiles.length + imageFiles.length > maxFiles) {
+    showUploadLimitModal(maxFiles);
+    return;
+  }
+  selectedFiles.push(...imageFiles);
+  displayPreviews();
+}
+
 if (fileInput) {
   fileInput.addEventListener('change', function () {
-    var newFiles = Array.from(this.files);
-    const isPremium = localStorage.getItem('premium') === 'true';
-    const maxFiles = isPremium ? 6 : 3;
-    if (selectedFiles.length + newFiles.length > maxFiles) {
-      showAlert('Нельзя загружать больше ' + maxFiles + ' фото.');
-      this.value = '';
-      return;
-    }
-    selectedFiles.push(...newFiles);
-    displayPreviews();
+    addSelectedFiles(this.files);
     this.value = '';
   });
 }
+
+if (clipboardInput) {
+  clipboardInput.addEventListener('keydown', (event) => {
+    const allowedKeys = [
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+      'Backspace', 'Delete', 'Tab', 'Home', 'End'
+    ];
+    if (!event.ctrlKey && !event.metaKey && !event.altKey && !allowedKeys.includes(event.key)) {
+      event.preventDefault();
+    }
+  });
+  clipboardInput.addEventListener('paste', function (event) {
+    const items = Array.from(event.clipboardData?.items || []);
+    const image = items.find((item) => item.type.startsWith('image/'));
+    if (!image) {
+      event.preventDefault();
+      return;
+    }
+
+    event.preventDefault();
+    const file = image.getAsFile();
+    if (file) {
+      const filename = file.name || `clipboard-${Date.now()}.png`;
+      addSelectedFiles([new File([file], filename, { type: file.type })]);
+    }
+    this.value = '';
+  });
+}
+
+if (uploadField) {
+  document.addEventListener('dragenter', (event) => {
+    if (!Array.from(event.dataTransfer?.types || []).includes('Files')) return;
+    uploadField.classList.add('is-dragging');
+    if (dropHint) dropHint.textContent = 'Перетащите сюда чтобы загрузить';
+  });
+  document.addEventListener('drop', () => {
+    uploadField.classList.remove('is-dragging', 'is-dragover');
+  });
+  document.addEventListener('dragleave', (event) => {
+    if (!event.relatedTarget) {
+      uploadField.classList.remove('is-dragging', 'is-dragover');
+    }
+  });
+  ['dragenter', 'dragover'].forEach((eventName) => {
+    uploadField.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      uploadField.classList.add('is-dragging', 'is-dragover');
+      if (dropHint) dropHint.textContent = 'Отпустите чтобы загрузить';
+    });
+  });
+  uploadField.addEventListener('dragleave', (event) => {
+    event.preventDefault();
+    if (!uploadField.contains(event.relatedTarget)) {
+      uploadField.classList.remove('is-dragover');
+      if (dropHint) dropHint.textContent = 'Перетащите сюда чтобы загрузить';
+    }
+  });
+  uploadField.addEventListener('drop', (event) => {
+    event.preventDefault();
+    uploadField.classList.remove('is-dragover');
+    if (dropHint) dropHint.textContent = 'Перетащите сюда чтобы загрузить';
+  });
+  uploadField.addEventListener('drop', (event) => {
+    addSelectedFiles(event.dataTransfer.files);
+  });
+}
+
 function displayPreviews() {
   if (!previewsContainer) return;
   previewsContainer.innerHTML = '';
@@ -385,7 +462,7 @@ function displayPreviews() {
     item.appendChild(img);
     item.appendChild(delBtn);
     previewsContainer.appendChild(item);
-    previewsCont.style.display = 'block';
+    if (previewsPanel) previewsPanel.style.display = 'block';
   });
 }
 function uploadPhotos() {
@@ -398,7 +475,7 @@ function uploadPhotos() {
   const isPremium = localStorage.getItem('premium') === 'true';
   const maxFiles = isPremium ? 6 : 3;
   if (selectedFiles.length > maxFiles) {
-    showAlert('Нельзя загружать больше ' + maxFiles + ' фото.');
+    showUploadLimitModal(maxFiles);
     return;
   }
   var uploadBtn = document.getElementById('uploadButton');
@@ -1321,6 +1398,7 @@ function checkPremium() {
       if (!tempOpenedFields.includes('exclusions')) {
         exclusionsInput.disabled = true;
         exclusionsInput.placeholder = 'Купите Premium, чтобы писать здесь';
+        exclusionsInput.title = 'Купите Premium или откройте поле за 50 кристаллов, чтобы писать здесь';
         exclusionsInput.value = '';
       }
     }
@@ -1330,6 +1408,7 @@ function checkPremium() {
       if (!tempOpenedFields.includes('sizeInput')) {
         sizeInput.disabled = true;
         sizeInput.placeholder = 'Купите Premium, чтобы писать здесь';
+        sizeInput.title = 'Купите Premium или откройте поле за 50 кристаллов, чтобы писать здесь';
       }
     }
     document.querySelectorAll('option').forEach((opt) => {
@@ -1669,6 +1748,21 @@ function closeAlertModal() {
   const modal = document.getElementById('alertModal');
   if (modal) modal.style.display = 'none';
 }
+
+function showUploadLimitModal(maxFiles) {
+  const modal = document.getElementById('uploadLimitModal');
+  const message = document.getElementById('uploadLimitMessage');
+  if (!modal || !message) return;
+  message.textContent = maxFiles === 6
+    ? 'Можно загрузить до 6-ти фотографий максимум!'
+    : 'Можно загрузить до 3-х фотографий максимум!\nЧтобы увеличить лимит, купите Премиум.';
+  modal.style.display = 'flex';
+}
+
+function closeUploadLimitModal() {
+  const modal = document.getElementById('uploadLimitModal');
+  if (modal) modal.style.display = 'none';
+}
 // --- Surprise mode ---
 let usedDescriptions = JSON.parse(localStorage.getItem('usedDescriptions')) || [];
 const descriptions = [
@@ -2004,6 +2098,8 @@ window.shareFastImage = shareFastImage;
 window.shareFastLink = shareFastLink;
 window.closeFastGenModal = closeFastGenModal;
 window.closeAlertModal = closeAlertModal;
+window.showUploadLimitModal = showUploadLimitModal;
+window.closeUploadLimitModal = closeUploadLimitModal;
 window.sendPremiumInvoice = sendPremiumInvoice;
 window.BackButtonManager = BackButtonManager;
 window.confirmSurprise = confirmSurprise;
@@ -2128,7 +2224,8 @@ function showCrystalSpendConfirmModal(fieldId, cost) {
   const modal = document.getElementById('crystalSpendConfirmModal');
   const message = document.getElementById('crystalSpendMessage');
   if (modal && message) {
-    message.textContent = `Потратить ${cost} кристаллов на разблокировку поля?`;
+    const fieldLabel = document.querySelector(`label[for="${fieldId}"]`)?.textContent.trim() || fieldId;
+    message.textContent = `Потратить ${cost} кристаллов на разблокировку поля "${fieldLabel}" ?`;
     modal.pendingFieldId = fieldId;
     modal.pendingCost = cost;
     modal.style.display = 'flex';

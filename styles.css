@@ -178,6 +178,108 @@ label{
   line-height: 1.25;
 }
 
+.field-label-with-info{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.info-help-wrap{
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.info-help-btn{
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(119, 72, 255, 0.75);
+  border-radius: 50%;
+  background: rgba(119, 72, 255, 0.18);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px rgba(119, 72, 255, 0.12), 0 3px 9px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.info-help-btn:hover,
+.info-help-btn:focus-visible{
+  background: rgba(119, 72, 255, 0.35);
+  box-shadow: 0 0 0 3px rgba(119, 72, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.34);
+  transform: scale(1.08);
+  outline: none;
+}
+
+.info-help-btn i{
+  font-size: 13px;
+}
+
+.info-help-tooltip{
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  display: none;
+  width: min(260px, 70vw);
+  padding: 7px 9px;
+  border: 1px solid rgba(119, 72, 255, 0.45);
+  border-radius: 8px;
+  background: var(--panel-bg);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.info-help-tooltip--visible{
+  display: block;
+}
+
+.upload-limit-modal__content{
+  max-width: 390px;
+  text-align: center;
+  background: var(--panel-bg) !important;
+  color: var(--text) !important;
+  border: 1px solid rgba(255,255,255,0.10) !important;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+}
+
+.upload-limit-modal__icon{
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c4b5fd;
+  background: rgba(119, 72, 255, 0.2);
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  font-size: 20px;
+}
+
+.upload-limit-modal__content h2{
+  color: var(--text) !important;
+  font-size: 19px;
+}
+
+.upload-limit-modal__content p{
+  margin: 12px 0 18px;
+  color: var(--muted) !important;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.upload-limit-modal__content .btn{
+  width: 100%;
+}
+
 input, select, textarea{
   width: 100%;
   padding: 12px 12px;
@@ -200,6 +302,43 @@ textarea{
   min-height: 220px;
   resize: vertical;
   max-width: 100%;
+}
+
+#clipboardInput{
+  min-height: 72px;
+  cursor: paste;
+  caret-color: transparent;
+}
+
+#clipboardInput:focus{
+  border-color: rgba(126,179,255,0.9);
+  box-shadow: 0 0 0 3px rgba(126,179,255,0.18);
+}
+
+.drop-hint{
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 2px dashed rgba(126,179,255,0.8);
+  border-radius: var(--radius-sm);
+  background: rgba(12,24,48,0.88);
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+
+.photo-upload-field{
+  position: relative;
+}
+
+.photo-upload-field.is-dragging .drop-hint{
+  display: flex;
 }
 
 select option, optgroup{
@@ -247,6 +386,27 @@ input:disabled, select:disabled, textarea:disabled{
 }
 .grid-3{
   grid-template-columns: 1fr 1fr 1fr;
+}
+
+.params-grid{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.params-grid .field--unlock{
+  display: flex;
+  align-items: flex-end;
+}
+
+.params-grid .field--unlock > *{
+  width: 100%;
+}
+
+.params-grid .field--unlock-button{
+  justify-content: flex-start;
+  padding-top: 27px;
 }
 
 .with-bottom-nav {
@@ -451,14 +611,16 @@ input:disabled, select:disabled, textarea:disabled{
 }
 
 #rakurs{
-  width: calc(200% + 12px);
-  max-width: none;
-  margin-left: auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: 0;
 }
 
 @media (max-width: 768px){
   #rakurs{
     width: 100%;
+    max-width: 100%;
     margin-left: 0;
   }
 
@@ -578,11 +740,7 @@ input:disabled, select:disabled, textarea:disabled{
   cursor: pointer;
 }
 
-/* Hide "Uploaded photos" block until there are items */
-#previews:empty{
-  display: none;
-}
-#previews:empty + *{
+.uploaded-field:has(#previews:empty) .uploaded-head{
   display: none;
 }
 
@@ -596,6 +754,23 @@ input:disabled, select:disabled, textarea:disabled{
 }
 .field .hint{
   margin-top: -2px;
+}
+
+.grid.tight{
+  position: relative;
+}
+
+.grid.tight .uploaded-field{
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc((100% - var(--gap)) / 2);
+  margin-bottom: 0;
+}
+
+.field.is-dragover{
+  border-color: rgba(126,179,255,0.9);
+  background: rgba(126,179,255,0.12);
 }
 
 /* Modal */
@@ -940,8 +1115,22 @@ input:disabled, select:disabled, textarea:disabled{
     padding: 10px;
   }
 
+  .info-help-btn{
+    width: 15px;
+    height: 15px;
+  }
+
+  .info-help-btn i{
+    font-size: 11px;
+  }
+
   .card{
     padding: 12px;
+  }
+
+  .params-grid{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .section-title{
@@ -1013,6 +1202,19 @@ input:disabled, select:disabled, textarea:disabled{
 
   /* --- Exact mobile layout for parameters by IDs --- */
 
+  .params-grid .field:has(#quality){ order: 1; }
+  .params-grid .field:has(#osvecheniye){ order: 2; }
+  .params-grid .field:has(#detail-level){ order: 3; }
+  .params-grid .field:has(#sizeSelect){ order: 4; }
+  .params-grid .field:has(#sizeInput){ order: 5; }
+  .params-grid .field:has(#sizeUnlockBtn){ order: 6; }
+  .params-grid .field:has(#selector){ order: 7; }
+  .params-grid .field:has(#soot){ order: 8; }
+  .params-grid .field:has(#style){ order: 9; }
+  .params-grid .field:has(#color-tone){ order: 10; }
+  .params-grid .field:has(#ram){ order: 11; }
+  .params-grid .field:has(#rakurs){ order: 12; }
+
   /* Force the first parameters block (size/sizeSelect/soot) into 2 columns */
   .card:not(.card--primary) .grid-3{
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1025,30 +1227,17 @@ input:disabled, select:disabled, textarea:disabled{
   */
 
   /* Keep quality + osvecheniye 50/50 */
-  #quality{ }
-  #osvecheniye{ }
 
   /* 2) {Ввод размера}{Выбор размера} -> first two of grid-3 size block */
   /* (already 2-col, soot will wrap) */
 
   /* 3) {Соотношение сторон}{Уровень детализации} */
   /* Put soot and detail-level side-by-side */
-  #soot{ }
-  #detail-level{ }
 
   /* 4) {Выбор ии}{Стиль} */
   /* selector + style side-by-side (style moved visually by setting order within its grid) */
-  #selector{ }
-  #style{ }
 
   /* 5) {Рамка}{Ракурс} */
-  #ram{ }
-  #rakurs{ }
-
-  /* 6) {Тон цвета} spans 2 columns */
-  .field:has(#color-tone){
-    grid-column: 1 / -1;
-  }
 
   /* 7) {Согласие} spans 2 columns */
   .field:has(#agree),
@@ -1070,6 +1259,9 @@ input:disabled, select:disabled, textarea:disabled{
   }
   .grid-2{
     grid-template-columns: 1fr 1fr;
+  }
+  .params-grid{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   label{
     font-size: 11px;

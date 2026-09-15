@@ -159,11 +159,19 @@
           </label>
         </div>
         <div class="field">
-          <label for="exclusions">Чего на фото не должно быть?</label>
+          <div class="field-label-with-info">
+            <label for="exclusions">Чего на фото не должно быть?</label>
+            <span class="info-help-wrap">
+              <button type="button" class="info-help-btn" aria-label="Информация о поле исключений" aria-expanded="false" onclick="this.nextElementSibling.classList.toggle('info-help-tooltip--visible'); this.setAttribute('aria-expanded', this.nextElementSibling.classList.contains('info-help-tooltip--visible'))">
+                <i class="fa-solid fa-info" style="color: rgb(119, 72, 255);"></i>
+              </button>
+              <span class="info-help-tooltip">Купите Premium или откройте поле за 50 кристаллов, чтобы писать здесь.</span>
+            </span>
+          </div>
           <input type="text" id="exclusions" disabled placeholder="Купите Premium, чтобы писать здесь" maxlength="250" oninput="if(this.value.length>250)this.value=this.value.slice(0,250);" />
           <div class="counter" id="exclusionsCounter">0/250</div>
           <div class="hint">Например: люди, животные, текст, логотипы и т.д.</div>
-          <button id="exclusionsUnlockBtn" class="btn btn--secondary" style="margin-top: 12px; width: 100%; display: none;" onclick="unlockFieldWithCrystals('exclusions', 50)">
+          <button id="exclusionsUnlockBtn" class="btn btn--secondary" style="margin-top: 12px; width: 100%; display: none;" onclick="unlockFieldWithCrystals('exclusions', 50)" title="Открыть поле за 50 кристаллов.">
             <span>Открыть за 50<i class="fa-solid fa-gem" style="margin-left: 4px;"></i></span>
           </button>
         </div>
@@ -394,10 +402,10 @@
             <div class="hint">Размытие фона делает фокус на главном объекте.</div>
           </div>
         </div>
-        <!-- Загруженные фото справа -->
-        <div class="field uploaded-field" style="display: none;" id="previewsCont">
+        <!-- Выбранные фото справа -->
+        <div class="field uploaded-field" id="previewsCont">
           <div class="row-head uploaded-head">
-            <label>Загруженные фото</label>
+            <label>Выбранные фото</label>
             <div class="hint">Нажмите на корзину, чтобы удалить.</div>
           </div>
           <div id="previews" class="previews"></div>
@@ -405,9 +413,11 @@
       </div>
       <!-- {Поле загрузки фото} -->
       <div class="grid grid-2">
-        <div class="field">
+        <div class="field photo-upload-field">
           <label for="fileInput" id="fileInputTextLabel">Загрузите фото (пример/референс)</label>
           <input type="file" id="fileInput" multiple accept="image/*" />
+          <div id="dropHint" class="drop-hint" aria-live="polite">Перетащите сюда чтобы загрузить</div>
+          <textarea id="clipboardInput" rows="2" tabindex="0" placeholder="Вставьте фотографию"></textarea>
           <button id="uploadButton" class="btn btn--secondary" onclick="uploadPhotos()">
             <i class="fa-solid fa-upload"></i>
             <span>Загрузить</span>
@@ -424,8 +434,7 @@
         <i class="fa-solid fa-sliders"></i>
         <span style="font-size: larger; user-select: none;">Дополнительные параметры</span>
       </div>
-      <!-- ВАЖНО: Качество/Освещение/Уровень детализации сразу под "Параметры" -->
-      <div class="grid grid-3">
+      <div class="params-grid">
         <div class="field">
           <label for="quality" id="qw">Качество фото</label>
           <select id="quality">
@@ -470,22 +479,6 @@
           </select>
           <div class="hint">Больше деталей — дольше генерация.</div>
         </div>
-      </div>
-      <!-- {Поле ввода размера}{Селект выбора размера}{Соотношение сторон} -->
-      <div class="grid grid-3">
-        <div class="field">
-          <label for="sizeInput">Размер (в пикселях)</label>
-          <input
-            type="text"
-            id="sizeInput"
-            placeholder="Например: 1920x1080"
-            oninput="if (document.getElementById('sizeInput').value !== '' && document.getElementById('sizeSelect').value !== ''){document.getElementById('soot').disabled = true}else{document.getElementById('soot').disabled = false}"
-          />
-          <div class="hint">Можно вручную или выбрать из списка.</div>
-          <button id="sizeUnlockBtn" class="btn btn--secondary" style="margin-top: 12px; width: 100%; display: none;" onclick="unlockFieldWithCrystals('sizeInput', 50)">
-            <span>Открыть за 50<i class="fa-solid fa-gem" style="margin-left: 4px;"></i></span>
-          </button>
-        </div>
         <div class="field">
           <label for="sizeSelect">Выбор размера</label>
           <select
@@ -529,10 +522,34 @@
           <div class="hint">Premium открывает больше размеров.</div>
         </div>
         <div class="field">
+          <div class="field-label-with-info">
+            <label for="sizeInput">Размер (в пикселях)</label>
+            <span class="info-help-wrap">
+              <button type="button" class="info-help-btn" aria-label="Информация о размере в пикселях" aria-expanded="false" onclick="this.nextElementSibling.classList.toggle('info-help-tooltip--visible'); this.setAttribute('aria-expanded', this.nextElementSibling.classList.contains('info-help-tooltip--visible'))">
+                <i class="fa-solid fa-info" style="color: rgb(119, 72, 255);"></i>
+              </button>
+              <span class="info-help-tooltip">Купите Premium или откройте поле за 50 кристаллов, чтобы писать здесь.</span>
+            </span>
+          </div>
+          <input
+            type="text"
+            id="sizeInput"
+            placeholder="Например: 1920x1080"
+            oninput="if (document.getElementById('sizeInput').value !== '' && document.getElementById('sizeSelect').value !== ''){document.getElementById('soot').disabled = true}else{document.getElementById('soot').disabled = false}"
+          />
+          <div class="hint">Можно вручную или выбрать из списка.</div>
+        </div>
+        <div class="field field--unlock-button">
+          <button id="sizeUnlockBtn" class="btn btn--secondary" style="width: 100%; display: none;" onclick="unlockFieldWithCrystals('sizeInput', 50)" title="Открыть поле за 50 кристаллов.">
+            <span>Открыть за 50<i class="fa-solid fa-gem" style="margin-left: 4px;"></i></span>
+          </button>
+        </div>
+        <div class="field">
           <label for="soot">Соотношение сторон</label>
           <select
             id="soot"
-            onchange="if (document.getElementById('soot').value !== '9:16'){document.getElementById('sizeSelect').disabled = true;}else{document.getElementById('sizeSelect').disabled = false;}">
+            onchange="if (document.getElementById('soot').value !== '9:16'){document.getElementById('sizeSelect').disabled = true;}else{document.getElementById('sizeSelect').disabled = false;}"
+          >
             <optgroup label="По-умолчанию">
               <option value="9:16" selected>9:16 (Вертикаль / Сторис)</option>
             </optgroup>
@@ -553,10 +570,6 @@
           </select>
           <div class="hint">Форма кадра (ширина/высота).</div>
         </div>
-      </div>
-      <!-- ВАЖНО: поменяли местами Style и Detail-level -->
-      <!-- {Выбор ИИ}{Стиль}{Тон цвета} -->
-      <div class="grid grid-3">
         <div class="field">
           <label for="selector">Используемый ИИ</label>
           <select id="selector">
@@ -604,7 +617,6 @@
               <option value="Google AI Plus" disabled>(Premium)Google AI Plus</option>
               <option value="Google AI Pro" disabled>(Premium)Google AI Pro</option>
               <option value="Google AI Ultra" disabled>(Premium)Google AI Ultra (Самый мощный Google ИИ)</option>
-              <!-- Старые -->
               <option value="Nano Banano 3">Nano Banano 3</option>
               <option value="Nano Banano 3" disabled>(Premium)Nano Banano 3 PRO</option>
             </optgroup>
@@ -787,9 +799,6 @@
           </select>
           <div class="hint">Общее цветовое настроение.</div>
         </div>
-      </div>
-      <!-- {Рамка}{Ракурс}{Согласование с правилами} -->
-      <div class="grid grid-3">
         <div class="field">
           <label for="ram">Рамка</label>
 <select id="ram">
@@ -1696,6 +1705,14 @@
         </center>
       </div>
     </div>
+    <div id="uploadLimitModal" class="modal upload-limit-modal" style="display: none;">
+      <div class="modal-content upload-limit-modal__content">
+        <div class="upload-limit-modal__icon"><i class="fa-solid fa-images"></i></div>
+        <h2>Превышен лимит загрузки фотографий!</h2>
+        <p id="uploadLimitMessage"></p>
+        <button class="btn btn--primary" type="button" onclick="closeUploadLimitModal()">Закрыть</button>
+      </div>
+    </div>
     <!-- Upload reminder modal (has visible Back button as fallback) -->
     <div id="uploadReminderModal" class="modal" style="display: none;">
       <div class="modal-content" style="background-color: black; max-width: 420px;">
@@ -1804,8 +1821,6 @@ text.addEventListener('input', function () {
     });
     </script>
     <script type="module" src="script.js"></script>
-    <!-- reCAPTCHA -->
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <!-- Admin editable script -->
 <script type="module" src="script.js"></script>
     <!-- Admin editable script -->
@@ -1848,7 +1863,6 @@ text.addEventListener('input', function () {
       });
     </script>
   </main>
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   <script type="module" src="security.js"></script>
 
 <!-- Crystal Spend Confirmation Modal -->
@@ -1865,13 +1879,6 @@ text.addEventListener('input', function () {
   </div>
 </div>
 
-<!-- recaptcha modal -->
-<div id="recaptchaModal" class="modal hidden" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <div class="g-recaptcha" data-sitekey="6LdRJnwsAAAAAOMMnSDyNirpDCLzOJmC_03zah2U" data-callback="onRecaptchaSuccess"></div>
-    <button id="recaptchaContinue" class="modal-btn" disabled onclick="recaptchaContinue();">Продолжить</button>
-  </div>
-</div>
 <script src="settings_script.js"></script>
 <script>
   window.addEventListener('load', () => {
@@ -1903,53 +1910,8 @@ text.addEventListener('input', function () {
 </script>
 <script>
 localStorage.removeItem('fromCrystals');
-function shouldAskRecaptchaOnce(){
-  return localStorage.getItem('hasPassedRecaptcha') !== 'true';
-}
 
 function onGenerateClick(){
-  if (shouldAskRecaptchaOnce()) {
-    showRecaptchaModal();
-    return;
-  }
-
-  checkBadWords();
-}
-
-function showRecaptchaModal(){
-  const m = document.getElementById('recaptchaModal');
-  if(m){
-    m.classList.remove('hidden');
-    m.style.display = 'flex';
-  }
-  // reset first widget if API available
-  if(window.grecaptcha && typeof grecaptcha.reset === 'function'){
-    try{
-      grecaptcha.reset();
-    }catch(e){
-      console.warn('Не удалось сбросить reCAPTCHA', e);
-    }
-  }
-}
-
-function hideRecaptchaModal(){
-  const m = document.getElementById('recaptchaModal');
-  if(m){
-    m.classList.add('hidden');
-    m.style.display = 'none';
-  }
-  const btn = document.getElementById('recaptchaContinue');
-  if(btn) btn.disabled = true;
-}
-
-function onRecaptchaSuccess(token){
-  const btn = document.getElementById('recaptchaContinue');
-  if(btn) btn.disabled = false;
-}
-
-function recaptchaContinue(){
-  localStorage.setItem('hasPassedRecaptcha', 'true');
-  hideRecaptchaModal();
   checkBadWords();
 }
 </script>
@@ -2349,6 +2311,17 @@ function closeInfoModal() {
   const modal = document.getElementById('infoModal');
   if (modal) modal.style.display = 'none';
 }
+</script>
+<script>
+document.addEventListener('click', (event) => {
+  if (event.target.closest('.info-help-wrap')) return;
+
+  document.querySelectorAll('.info-help-tooltip--visible').forEach((tooltip) => {
+    tooltip.classList.remove('info-help-tooltip--visible');
+    const button = tooltip.previousElementSibling;
+    if (button) button.setAttribute('aria-expanded', 'false');
+  });
+});
 </script>
 <style>body{overflow-y:auto !important; -webkit-overflow-scrolling: touch; touch-action: auto;}</style>
 </body>

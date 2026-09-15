@@ -8,7 +8,6 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -155,15 +154,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </div>
 </div>
 
-<!-- Recaptcha modal for email verification -->
-<div id="recaptchaModal" class="modal hidden" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <p style="margin-bottom: 16px;">Проверка безопасности</p>
-    <div class="g-recaptcha" data-sitekey="6LdRJnwsAAAAAOMMnSDyNirpDCLzOJmC_03zah2U" data-callback="onRecaptchaSuccess"></div>
-    <button id="recaptchaContinue" class="modal-btn" disabled onclick="recaptchaContinueEmail();" style="margin-top: 12px;">Продолжить</button>
-  </div>
-</div>
-
 <!-- Preloader shown while startapp response is pending -->
 <div id="preloader" class="preloader hidden" aria-hidden="true">
   <div class="loader-box">
@@ -200,47 +190,6 @@ function hideModal(){
 }
 
 modalBtn.addEventListener('click', hideModal);
-
-function shouldAskRecaptchaOnce(){
-  return localStorage.getItem('hasPassedRecaptcha') !== 'true';
-}
-
-function showRecaptchaModal(){
-  const m = document.getElementById('recaptchaModal');
-  if(m){
-    m.classList.remove('hidden');
-    m.style.display = 'flex';
-  }
-  if(window.grecaptcha && typeof grecaptcha.reset === 'function'){
-    try{
-      grecaptcha.reset();
-    }catch(e){
-      console.warn('Не удалось сбросить reCAPTCHA', e);
-    }
-  }
-}
-
-function hideRecaptchaModal(){
-  const m = document.getElementById('recaptchaModal');
-  if(m){
-    m.classList.add('hidden');
-    m.style.display = 'none';
-  }
-  const btn = document.getElementById('recaptchaContinue');
-  if(btn) btn.disabled = true;
-}
-
-function onRecaptchaSuccess(token){
-  const btn = document.getElementById('recaptchaContinue');
-  if(btn) btn.disabled = false;
-}
-
-function recaptchaContinueEmail(){
-  localStorage.setItem('hasPassedRecaptcha', 'true');
-  hideRecaptchaModal();
-  // Отправляем код на почту после капчи
-  startEmailVerification();
-}
 
 function showModal(type){
   // Only three modal types allowed
@@ -324,12 +273,12 @@ function hidePreloader(){
     
     hidePreloader();
     
-    if (security >= 2 && shouldAskRecaptchaOnce()) {
-      // Нужна капча и отправка кода
+    if (security >= 2) {
+      // Без CAPTCHA: сразу продолжаем проверку привязки почты
       needsSecurityCheck = true;
-      showRecaptchaModal();
+      startEmailVerification();
     } else {
-      // Прямо привязываем без капчи и кода
+      // Прямо привязываем без дополнительной проверки
       if (emailFromStartParam) {
         localStorage.setItem('email', emailFromStartParam);
         showModal('success');

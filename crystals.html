@@ -989,17 +989,19 @@ function handleSectionSwitch(url) {
   window.location.href = url;
 }
 function setActiveNav() {
-  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    const currentPage = (window.location.pathname.split('/').pop() || 'index.html').split('?')[0].split('#')[0];
   const navButtons = document.querySelectorAll('.tab-btn');
   navButtons.forEach((btn) => {
     const label = btn.getAttribute('aria-label') || '';
     const targetPage = {
+            'Баланс': 'crystals.html',
       'Кристаллы': 'crystals.html',
       'Премиум': 'premium.html',
       'API': 'api.html',
       'Меню': 'menu.html'
     }[label];
-    btn.classList.toggle('active', targetPage === currentPage);
+        const isCrystalsPage = currentPage === 'crystals.html' && targetPage === 'crystals.html';
+        btn.classList.toggle('active', isCrystalsPage || targetPage === currentPage);
   });
 }
 window.addEventListener('DOMContentLoaded', setActiveNav);
