@@ -179,6 +179,7 @@ label{
 }
 
 .field-label-with-info{
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -186,7 +187,7 @@ label{
 }
 
 .info-help-wrap{
-  position: relative;
+  position: static;
   display: inline-flex;
   flex: 0 0 auto;
 }
@@ -224,7 +225,9 @@ label{
   bottom: calc(100% + 6px);
   z-index: 20;
   display: none;
-  width: min(260px, 70vw);
+  width: min(260px, 100%);
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
   padding: 7px 9px;
   border: 1px solid rgba(119, 72, 255, 0.45);
   border-radius: 8px;
@@ -234,6 +237,8 @@ label{
   font-weight: 600;
   line-height: 1.25;
   text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
@@ -1116,12 +1121,12 @@ input:disabled, select:disabled, textarea:disabled{
   }
 
   .info-help-btn{
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
   }
 
   .info-help-btn i{
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .card{

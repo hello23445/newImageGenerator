@@ -823,6 +823,7 @@
           <li class="benefit"><div class="benefit-index">19</div><div class="benefit-text">Другие освещения для фото.</div></li>
           <li class="benefit"><div class="benefit-index">20</div><div class="benefit-text">До 50 лимитов генераций фото по API в день.</div></li>
           <li class="benefit"><div class="benefit-index">21</div><div class="benefit-text">Бесконечное количество генераций в день.</div></li>
+          <li class="benefit"><div class="benefit-index">22</div><div class="benefit-text">Размытие фона для выделения главного объекта на фото.</div></li>
         </ul>
 
         <div class="divider-space"></div>
@@ -1071,7 +1072,7 @@
 
     function CheckPromoCodeToPremium() {
       if (localStorage.getItem('premium') === 'true') {
-        showAlert('Вы уже купили премиум!');
+        showAlert('У вас уже активирован премиум!');
         return;
       }
 
@@ -1346,7 +1347,7 @@
 
       if (localStorage.getItem('premium') === 'true') {
         document.getElementById('purchaseMenu').style.display = 'none';
-        document.getElementById('promoCom').innerHTML = 'Вы уже купили премиум!';
+        document.getElementById('promoCom').innerHTML = 'У вас уже активирован премиум!';
         document.getElementById('removePremiumButton').style.display = 'block';
       } else {
         document.getElementById('purchaseMenu').style.display = 'block';

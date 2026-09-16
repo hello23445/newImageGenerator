@@ -116,9 +116,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="card" id="emailStep">
   <div class="back-btn" onclick="goHome()">ВЕРНУТЬСЯ НАЗАД</div>
   <h2>Подключение почты</h2>
-  <div class="subtitle">Введите имя и выберите домен</div>
+  <div class="subtitle">Введите свою почту в поле ниже.</div>
 
-  <input id="emailInput" placeholder="username">
+  <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="Введите свою почту сюда...">
 
   <div class="domains">
     <div class="domain" onclick="applyDomain(this,'@gmail.com')">@gmail.com</div>
@@ -324,9 +324,13 @@ function startEmailVerification(){
 }
 
 /* ───── ОТПРАВКА КОДА ───── */
+function isValidEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 function sendCode(){
   const email = emailInput.value.trim().toLowerCase();
-  if (!email.includes('@')){
+  if (!isValidEmail(email) || !emailInput.checkValidity()){
     emailMsg.textContent = 'Введите корректный email';
     emailMsg.className = 'message error';
     return;

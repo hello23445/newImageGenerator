@@ -1366,6 +1366,12 @@ function checkPremium() {
   }
   if (fastGenerateButton) fastGenerateButton.disabled = localStorage.getItem('premium') !== 'true';
   if (localStorage.getItem('premium') === 'true') {
+    const blurBackground = document.getElementById('razmitiyPHON');
+    const blurBackgroundLabel = document.getElementById('razmitiyPHONLabel');
+    const blurBackgroundPremiumLabel = document.getElementById('razmitiyPHONPremiumLabel');
+    if (blurBackground) blurBackground.disabled = false;
+    if (blurBackgroundLabel) blurBackgroundLabel.classList.remove('disabled-label');
+    if (blurBackgroundPremiumLabel) blurBackgroundPremiumLabel.style.display = 'none';
     const p22 = document.getElementById('p22');
     if (p22) p22.style.display = 'none';
     const appRadio = document.getElementById('app');
@@ -1389,6 +1395,15 @@ function checkPremium() {
     });
     writtenPromos = JSON.parse(localStorage.getItem('writtenPromos')) || [];
   } else {
+    const blurBackground = document.getElementById('razmitiyPHON');
+    const blurBackgroundLabel = document.getElementById('razmitiyPHONLabel');
+    const blurBackgroundPremiumLabel = document.getElementById('razmitiyPHONPremiumLabel');
+    if (blurBackground) {
+      blurBackground.checked = false;
+      blurBackground.disabled = true;
+    }
+    if (blurBackgroundLabel) blurBackgroundLabel.classList.add('disabled-label');
+    if (blurBackgroundPremiumLabel) blurBackgroundPremiumLabel.style.display = 'inline';
     const tempOpenedFields = JSON.parse(localStorage.getItem('tempOpenedFields') || '[]');
     const p22 = document.getElementById('p22');
     if (p22) p22.style.display = 'block';
@@ -1462,6 +1477,12 @@ function checkPremiumOptions() {
       showValidationError('Вы выбрали опцию, доступную только для премиум-пользователей.\nПожалуйста, купите премиум, чтобы использовать эту опцию.');
       return;
     }
+  }
+  const blurBackground = document.getElementById('razmitiyPHON');
+  if (blurBackground && blurBackground.checked && localStorage.getItem('premium') !== 'true') {
+    blurBackground.checked = false;
+    showValidationError('Размытие фона доступно только премиум-пользователям.\nПожалуйста, купите премиум, чтобы использовать эту опцию.');
+    return;
   }
   if (qualitySelect && qualitySelect.value === 'none') {
     showValidationError('Пожалуйста, выберите качество фото.');
