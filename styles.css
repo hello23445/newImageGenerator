@@ -170,6 +170,88 @@ a:visited{
   margin-bottom: 12px;
 }
 
+.settings-stack{
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.settings-row{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+
+.settings-row--two,
+.settings-row--single,
+.settings-row--tall {
+  display: grid;
+}
+
+.settings-row--two {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.settings-row--single,
+.settings-row--tall{
+  grid-template-columns: 1fr;
+}
+
+.settings-row--single .field,
+.settings-row--tall .field {
+  margin-bottom: 0;
+}
+
+.settings-row--two .field {
+  min-width: 0;
+}
+
+.field--stacked-checkboxes{
+  justify-content: center;
+}
+
+.field--stacked-checkboxes .checkbox{
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-height: 42px;
+}
+
+.field--unlock-button-wrap{
+  justify-content: flex-start;
+  padding-top: 24px;
+}
+
+.field--unlock-button-wrap .btn{
+  margin-top: 0;
+}
+
+.field--blur-control{
+  padding-top: 24px;
+}
+
+.field--blur-control .checkbox{
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+.photo-upload-field,
+.uploaded-field{
+  min-height: 220px;
+}
+
+.uploaded-field{
+  display: flex;
+  flex-direction: column;
+}
+
+.uploaded-field .previews{
+  flex: 1;
+}
+
 label{
   font-weight: 700;
   font-size: 12.5px;
@@ -312,7 +394,7 @@ textarea{
 #clipboardInput{
   min-height: 72px;
   cursor: paste;
-  caret-color: transparent;
+  caret-color: auto;
 }
 
 #clipboardInput:focus{
@@ -766,11 +848,32 @@ input:disabled, select:disabled, textarea:disabled{
 }
 
 .grid.tight .uploaded-field{
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: calc((100% - var(--gap)) / 2);
+  position: static;
+  width: auto;
   margin-bottom: 0;
+}
+
+@media (max-width: 768px){
+  .settings-row,
+  .settings-row--two,
+  .settings-row--single,
+  .settings-row--tall{
+    grid-template-columns: 1fr;
+  }
+
+  .field--unlock-button-wrap {
+    justify-content: stretch;
+    padding-top: 0;
+  }
+
+  .field--blur-control {
+    padding-top: 0;
+  }
+
+  .photo-upload-field,
+  .uploaded-field {
+    min-height: 180px;
+  }
 }
 
 .field.is-dragover{

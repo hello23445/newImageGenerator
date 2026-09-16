@@ -133,268 +133,278 @@
         <i class="fa-solid fa-wand-magic-sparkles"></i>
         <span style="font-size: larger; user-select: none;">Параметры для генерации фото</span>
       </div>
-      <!-- {Поле описание(большого размера)} -->
-      <div class="field">
-        <label for="description">Описание фото (обязательно)</label>
-        <textarea id="description" rows="8" required maxlength="500" oninput="updateDescriptionLimit()" placeholder="Пример: город будущего в неоне."></textarea>
-        <div class="counter" id="descriptionCounter">0/500</div>
-        <div class="hint">Бесплатно до 500 символов, Premium — до 1000.<br>Опишите каким должно быть изображение.</div>
-      </div>
-      <!-- {Поле ввода текста}{Поле ввода исключений}(Фон фото и галочка размытия) -->
-      <div class="grid grid-2">
-        <div class="field">
-          <label for="text">Текст на фото (необязательно)</label>
-          <input type="text" id="text" maxlength="30" oninput="updateTextLimit()" placeholder="Например: Hello!" />
-          <div class="counter" id="textCounter">0/30</div>
-          <div class="hint">С премиумом можно вводить до 500 символов.</div>
-          <!-- Автоматический выбор стиля текста -->
-          <label class="checkbox" for="autoTextStyle" id="autoTextStyleLabel" style="margin-top: 12px; display: block;">
-            <input type="checkbox" id="autoTextStyle" />
-            <span>Автоматический выбор стиля текста</span>
-          </label>
-          <!-- Автоматическое позиционирование текста -->
-          <label class="checkbox" for="autoTextPosition" id="autoTextPositionLabel" style="margin-top: 12px; display: block;">
-            <input type="checkbox" id="autoTextPosition" />
-            <span>Автоматическое позиционирование текста</span>
-          </label>
-        </div>
-        <div class="field">
-          <div class="field-label-with-info">
-            <label for="exclusions">Чего на фото не должно быть?</label>
-            <span class="info-help-wrap">
-              <button type="button" class="info-help-btn" aria-label="Информация о поле исключений" aria-expanded="false" onclick="this.nextElementSibling.classList.toggle('info-help-tooltip--visible'); this.setAttribute('aria-expanded', this.nextElementSibling.classList.contains('info-help-tooltip--visible'))">
-                <i class="fa-solid fa-info" style="color: rgb(119, 72, 255);"></i>
-              </button>
-              <span class="info-help-tooltip">Купите Premium или откройте поле за 50 кристаллов, чтобы писать здесь.</span>
-            </span>
+      <div class="settings-stack">
+        <div class="settings-row settings-row--single">
+          <div class="field">
+            <label for="description">Описание фото (обязательно)</label>
+            <textarea id="description" rows="8" required maxlength="500" oninput="updateDescriptionLimit()" placeholder="Пример: город будущего в неоне."></textarea>
+            <div class="counter" id="descriptionCounter">0/500</div>
+            <div class="hint">Бесплатно до 500 символов, Premium — до 1000.<br>Опишите каким должно быть изображение.</div>
           </div>
-          <input type="text" id="exclusions" disabled placeholder="Купите Premium, чтобы писать здесь" maxlength="250" oninput="if(this.value.length>250)this.value=this.value.slice(0,250);" />
-          <div class="counter" id="exclusionsCounter">0/250</div>
-          <div class="hint">Например: люди, животные, текст, логотипы и т.д.</div>
-          <button id="exclusionsUnlockBtn" class="btn btn--secondary" style="margin-top: 12px; width: 100%; display: none;" onclick="unlockFieldWithCrystals('exclusions', 50)" title="Открыть поле за 50 кристаллов.">
-            <span>Открыть за 50<i class="fa-solid fa-gem" style="margin-left: 4px;"></i></span>
-          </button>
         </div>
-      </div>
-      <!-- Сжали расстояния между блоками: фон + размытие -->
-      <div class="grid grid-2 tight">
-        <div class="field">
-          <label for="photo_theme">Фон фото</label>
-          <select id="photo_theme">
-            <optgroup label="Автоматические варианты">
-              <option value="Автоматический выбор фона" selected>Автоматический выбор фона</option>
-              <option value="Фон с случайным городом">Фон с случайным городом</option>
-            </optgroup>
-            <optgroup label="Пейзажи и локации">
-              <option value="Зелёная долина">Зелёная долина</option>
-              <option value="Скалистый каньон">Скалистый каньон</option>
-              <option value="Туманное плато">Туманное плато</option>
-              <option value="Берег утёсов">Берег утёсов</option>
-              <option value="Песчаный берег">Песчаный берег</option>
-              <option value="Лавовое поле">Лавовое поле</option>
-              <option value="Каменные равнины">Каменные равнины</option>
-            </optgroup>
-            <optgroup label="Урбан • Улицы • Районы">
-              <option value="Городской двор">Городской двор</option>
-              <option value="Старая улица">Старая улица</option>
-              <option value="Совремальный квартал">Совремальный квартал</option>
-              <option value="Промышленный район">Промышленный район</option>
-              <option value="Подземный переход">Подземный переход</option>
-              <option value="Пешеходная зона">Пешеходная зона</option>
-              <option value="Заброшенный район">Заброшенный район</option>
-            </optgroup>
-            <optgroup label="Экзотика и редкие места">
-              <option value="Соляная пустошь">Соляная пустошь</option>
-              <option value="Коралловый остров">Коралловый остров</option>
-              <option value="Тропическая лагуна">Тропическая лагуна</option>
-              <option value="Каменный архипелаг">Каменный архипелаг</option>
-              <option value="Глиняные холмы">Глиняные холмы</option>
-              <option value="Кратер метеорита">Кратер метеорита</option>
-            </optgroup>
-            <optgroup label="Холод • Экстрим">
-              <option value="Ледяная равнина">Ледяная равнина</option>
-              <option value="Снежный шторм">Снежный шторм</option>
-              <option value="Морозный рассвет">Морозный рассвет</option>
-              <option value="Замёрзшее озеро">Замёрзшее озеро</option>
-              <option value="Полярная ночь">Полярная ночь</option>
-            </optgroup>
-            <optgroup label="Стихии">
-              <option value="Огненная буря">Огненная буря</option>
-              <option value="Ветровой поток">Ветровой поток</option>
-              <option value="Грозовой фронт">Грозовой фронт</option>
-              <option value="Электрический разряд">Электрический разряд</option>
-              <option value="Туманная завеса">Туманная завеса</option>
-            </optgroup>
-            <optgroup label="Технологии и цифра">
-              <option value="Цифровой шум">Цифровой шум</option>
-              <option value="Сетка данных">Сетка данных</option>
-              <option value="Голографический фон">Голографический фон</option>
-              <option value="Нейросеть">Нейросеть</option>
-              <option value="Кодовая матрица">Кодовая матрица</option>
-              <option value="Сканирование">Сканирование</option>
-            </optgroup>
-            <optgroup label="Арт и визуальные эффекты">
-              <option value="Краска на холсте">Краска на холсте</option>
-              <option value="Чернильные разводы">Чернильные разводы</option>
-              <option value="Глитч эффект">Глитч эффект</option>
-              <option value="Световые линии">Световые линии</option>
-              <option value="Дымка">Дымка</option>
-              <option value="Разбитое стекло">Разбитое стекло</option>
-            </optgroup>
-            <optgroup label="Цвет и свет">
-              <option value="Монохром">Монохром</option>
-              <option value="Тёплый свет">Тёплый свет</option>
-              <option value="Холодный свет">Холодный свет</option>
-              <option value="Контровой свет">Контровой свет</option>
-              <option value="Цветовые волны">Цветовые волны</option>
-              <option value="Световой градиент">Световой градиент</option>
-            </optgroup>
-            <optgroup label="Абстрактные сцены">
-              <option value="Пространственный сдвиг">Пространственный сдвиг</option>
-              <option value="Искажение формы">Искажение формы</option>
-              <option value="Плавающие фигуры">Плавающие фигуры</option>
-              <option value="Сломанная перспектива">Сломанная перспектива</option>
-              <option value="Фрактальная глубина">Фрактальная глубина</option>
-            </optgroup>
-            <optgroup label="Люди • Портреты">
-              <option value="Студийный фон">Студийный фон</option>
-              <option value="Размытый фон">Размытый фон</option>
-              <option value="Боке">Боке</option>
-              <option value="Темный портрет">Темный портрет</option>
-              <option value="Светлый портрет">Светлый портрет</option>
-              <option value="Офисный портрет">Офисный портрет</option>
-              <option value="Кинематографичный портрет" disabled>(Premium) Кинематографичный портрет</option>
-            </optgroup>
-            <optgroup label="Интерьеры">
-              <option value="Современный интерьер">Современный интерьер</option>
-              <option value="Минималистичный интерьер">Минималистичный интерьер</option>
-              <option value="Лофт">Лофт</option>
-              <option value="Домашний интерьер">Домашний интерьер</option>
-              <option value="Офис">Офис</option>
-              <option value="Студия">Студия</option>
-              <option value="Роскошный интерьер" disabled>(Premium) Роскошный интерьер</option>
-            </optgroup>
-            <optgroup label="Игры • Виртуальные миры">
-              <option value="Игровой мир">Игровой мир</option>
-              <option value="Фэнтези мир">Фэнтези мир</option>
-              <option value="RPG локация">RPG локация</option>
-              <option value="Пиксельный мир">Пиксельный мир</option>
-              <option value="Виртуальная реальность">Виртуальная реальность</option>
-              <option value="Метавселенная" disabled>(Premium) Метавселенная</option>
-            </optgroup>
-            <optgroup label="Индустриальные • Техно">
-              <option value="Завод">Завод</option>
-              <option value="Индустриальный город">Индустриальный город</option>
-              <option value="Кибер-лаборатория">Кибер-лаборатория</option>
-              <option value="Техно фон">Техно фон</option>
-              <option value="Цифровая матрица">Цифровая матрица</option>
-              <option value="Искусственный интеллект" disabled>(Premium) Искусственный интеллект</option>
-            </optgroup>
-            <optgroup label="Романтика • Настроение">
-              <option value="Романтический вечер">Романтический вечер</option>
-              <option value="Свечи">Свечи</option>
-              <option value="Мягкий свет">Мягкий свет</option>
-              <option value="Пастельные тона">Пастельные тона</option>
-              <option value="Сонный город">Сонный город</option>
-              <option value="Магическая атмосфера" disabled>(Premium) Магическая атмосфера</option>
-            </optgroup>
-            <optgroup label="Креатив • Необычное">
-              <option value="Сюрреализм">Сюрреализм</option>
-              <option value="Иллюзия">Иллюзия</option>
-              <option value="Геометрические формы">Геометрические формы</option>
-              <option value="Ломаная реальность">Ломаная реальность</option>
-              <option value="Психоделика" disabled>(Premium) Психоделика</option>
-            </optgroup>
-            <optgroup label="Базовые фоны">
-              <option value="Прозрачный">Прозрачный</option>
-              <option value="Разноцветный">Разноцветный</option>
-              <option value="Темный">Темный</option>
-              <option value="Заливка цветом">Заливка цветом</option>
-              <option value="Градиент" disabled>(Premium) Градиент</option>
-            </optgroup>
-            <optgroup label="Природа">
-              <option value="Летний сад">Летний сад</option>
-              <option value="Весенние цветы">Весенние цветы</option>
-              <option value="Поле цветов">Поле цветов</option>
-              <option value="Лесная тропа">Лесная тропа</option>
-              <option value="Озеро">Озеро</option>
-              <option value="Речной берег">Речной берег</option>
-              <option value="Джунгли">Джунгли</option>
-              <option value="Водопад">Водопад</option>
-            </optgroup>
-            <optgroup label="Лес / растения">
-              <option value="Лес">Лес</option>
-              <option value="Осенний лес">Осенний лес</option>
-              <option value="Дождливый лес">Дождливый лес</option>
-              <option value="Волшебный лес" disabled>(Premium) Волшебный лес</option>
-            </optgroup>
-            <optgroup label="Погода и время суток">
-              <option value="Закат">Закат</option>
-              <option value="Лунный свет">Лунный свет</option>
-              <option value="Ночной город">Ночной город</option>
-              <option value="Северное сияние">Северное сияние</option>
-              <option value="Космический шторм" disabled>(Premium) Космический шторм</option>
-            </optgroup>
-            <optgroup label="Океаны и вода">
-              <option value="Океанский вид">Океанский вид</option>
-              <option value="Пляж">Пляж</option>
-              <option value="Океанские глубины" disabled>(Premium) Океанские глубины</option>
-              <option value="Подводный город" disabled>(Premium) Подводный город</option>
-            </optgroup>
-            <optgroup label="Горы • Снег • Холод">
-              <option value="Горы">Горы</option>
-              <option value="Горный хребет">Горный хребет</option>
-              <option value="Снег">Снег</option>
-              <option value="Зимний пейзаж">Зимний пейзаж</option>
-              <option value="Полярный лед">Полярный лед</option>
-              <option value="Северный полюс" disabled>(Premium) Северный полюс</option>
-              <option value="Вулкан">Вулкан</option>
-              <option value="Парящие острова" disabled>(Premium) Парящие острова</option>
-              <option value="Лунная поверхность" disabled>(Premium) Лунная поверхность</option>
-            </optgroup>
-            <optgroup label="Пустыня • Жаркий климат">
-              <option value="Пустыня">Пустыня</option>
-              <option value="Пустынные дюны">Пустынные дюны</option>
-            </optgroup>
-            <optgroup label="Города и архитектура">
-              <option value="Городской пейзаж">Городской пейзаж</option>
-              <option value="Ночной город">Ночной город</option>
-              <option value="Статуя свободы">Статуя свободы</option>
-              <option value="Эйфелева башня">Эйфелева башня</option>
-              <option value="Футбольное поле">Футбольное поле</option>
-              <option value="Город" disabled>(Premium) Город</option>
-              <option value="Огни мегаполиса" disabled>(Premium) Огни мегаполиса</option>
-              <option value="Неоновый мегаполис" disabled>(Premium) Неоновый мегаполис</option>
-              <option value="Райский остров" disabled>(Premium) Райский остров</option>
-              <option value="Тадж-Махал" disabled>(Premium) Тадж-Махал</option>
-              <option value="Колизей" disabled>(Premium) Колизей</option>
-              <option value="Великая китайская стена" disabled>(Premium) Великая китайская стена</option>
-              <option value="Древний храм" disabled>(Premium) Древний храм</option>
-              <option value="Замок (здание)" disabled>(Premium) 🏰 Замок (здание)</option>
-              <option value="Замок (устройство)" disabled>(Premium) 🔒 Замок (устройство)</option>
-            </optgroup>
-            <optgroup label="Космос • Фантастика • Sci-Fi">
-              <option value="Космос">Космос</option>
-              <option value="Звездное небо">Звездное небо</option>
-              <option value="Галактика" disabled>(Premium) Галактика</option>
-              <option value="Космическая станция" disabled>(Premium) Космическая станция</option>
-              <option value="Фантастический мир" disabled>(Premium) Фантастический мир</option>
-              <option value="Футуризм" disabled>(Premium) Футуризм</option>
-              <option value="Подземный мир" disabled>(Premium) Подземный мир</option>
-            </optgroup>
-            <optgroup label="Художественные стили">
-              <option value="Акварель">Акварель</option>
-              <option value="Мозаика">Мозаика</option>
-              <option value="Ретро">Ретро</option>
-              <option value="Минимализм">Минимализм</option>
-              <option value="Киберпанк">Киберпанк</option>
-              <option value="Абстракция">Абстракция</option>
-              <option value="Неон" disabled>(Premium) Неон</option>
-            </optgroup>
-          </select>
-          <div class="hint">Фон помогает сделать картинку атмосфернее.</div>
-          <!-- Размытие фона (Premium) -->
-          <div class="field field--inline compact-hint" style="margin-top: 12px;">
+
+        <div class="settings-row settings-row--two">
+          <div class="field">
+            <label for="text">Текст на фото (необязательно)</label>
+            <input type="text" id="text" maxlength="30" oninput="updateTextLimit()" placeholder="Например: Hello!" />
+            <div class="counter" id="textCounter">0/30</div>
+            <div class="hint">С премиумом можно вводить до 500 символов.</div>
+          </div>
+
+          <div class="field field--stacked-checkboxes">
+            <label class="checkbox" for="autoTextStyle" id="autoTextStyleLabel">
+              <input type="checkbox" id="autoTextStyle" />
+              <span>Автоматический выбор стиля текста</span>
+            </label>
+            <label class="checkbox" for="autoTextPosition" id="autoTextPositionLabel">
+              <input type="checkbox" id="autoTextPosition" />
+              <span>Автоматическое позиционирование текста</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-row settings-row--two">
+          <div class="field">
+            <div class="field-label-with-info">
+              <label for="exclusions">Чего на фото не должно быть?</label>
+              <span class="info-help-wrap">
+                <button type="button" class="info-help-btn" aria-label="Информация о поле исключений" aria-expanded="false" onclick="this.nextElementSibling.classList.toggle('info-help-tooltip--visible'); this.setAttribute('aria-expanded', this.nextElementSibling.classList.contains('info-help-tooltip--visible'))">
+                  <i class="fa-solid fa-info" style="color: rgb(119, 72, 255);"></i>
+                </button>
+                <span class="info-help-tooltip">Купите Premium или откройте поле за 50 кристаллов, чтобы писать здесь.</span>
+              </span>
+            </div>
+            <input type="text" id="exclusions" disabled placeholder="Купите Premium, чтобы писать здесь" maxlength="250" oninput="if(this.value.length>250)this.value=this.value.slice(0,250);" />
+            <div class="counter" id="exclusionsCounter">0/250</div>
+            <div class="hint">Например: люди, животные, текст, логотипы и т.д.</div>
+          </div>
+
+          <div class="field field--unlock-button-wrap">
+            <button id="exclusionsUnlockBtn" class="btn btn--secondary" style="width: 100%;" onclick="unlockFieldWithCrystals('exclusions', 50)" title="Открыть поле за 50 кристаллов.">
+              <span>Открыть за 50<i class="fa-solid fa-gem" style="margin-left: 4px;"></i></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-row settings-row--two">
+          <div class="field">
+            <label for="photo_theme">Фон фото</label>
+            <select id="photo_theme">
+              <optgroup label="Автоматические варианты">
+                <option value="Автоматический выбор фона" selected>Автоматический выбор фона</option>
+                <option value="Фон с случайным городом">Фон с случайным городом</option>
+              </optgroup>
+              <optgroup label="Пейзажи и локации">
+                <option value="Зелёная долина">Зелёная долина</option>
+                <option value="Скалистый каньон">Скалистый каньон</option>
+                <option value="Туманное плато">Туманное плато</option>
+                <option value="Берег утёсов">Берег утёсов</option>
+                <option value="Песчаный берег">Песчаный берег</option>
+                <option value="Лавовое поле">Лавовое поле</option>
+                <option value="Каменные равнины">Каменные равнины</option>
+              </optgroup>
+              <optgroup label="Урбан • Улицы • Районы">
+                <option value="Городской двор">Городской двор</option>
+                <option value="Старая улица">Старая улица</option>
+                <option value="Современный квартал">Современный квартал</option>
+                <option value="Промышленный район">Промышленный район</option>
+                <option value="Подземный переход">Подземный переход</option>
+                <option value="Пешеходная зона">Пешеходная зона</option>
+                <option value="Заброшенный район">Заброшенный район</option>
+              </optgroup>
+              <optgroup label="Экзотика и редкие места">
+                <option value="Соляная пустошь">Соляная пустошь</option>
+                <option value="Коралловый остров">Коралловый остров</option>
+                <option value="Тропическая лагуна">Тропическая лагуна</option>
+                <option value="Каменный архипелаг">Каменный архипелаг</option>
+                <option value="Глиняные холмы">Глиняные холмы</option>
+                <option value="Кратер метеорита">Кратер метеорита</option>
+              </optgroup>
+              <optgroup label="Холод • Экстрим">
+                <option value="Ледяная равнина">Ледяная равнина</option>
+                <option value="Снежный шторм">Снежный шторм</option>
+                <option value="Морозный рассвет">Морозный рассвет</option>
+                <option value="Замёрзшее озеро">Замёрзшее озеро</option>
+                <option value="Полярная ночь">Полярная ночь</option>
+              </optgroup>
+              <optgroup label="Стихии">
+                <option value="Огненная буря">Огненная буря</option>
+                <option value="Ветровой поток">Ветровой поток</option>
+                <option value="Грозовой фронт">Грозовой фронт</option>
+                <option value="Электрический разряд">Электрический разряд</option>
+                <option value="Туманная завеса">Туманная завеса</option>
+              </optgroup>
+              <optgroup label="Технологии и цифра">
+                <option value="Цифровой шум">Цифровой шум</option>
+                <option value="Сетка данных">Сетка данных</option>
+                <option value="Голографический фон">Голографический фон</option>
+                <option value="Нейросеть">Нейросеть</option>
+                <option value="Кодовая матрица">Кодовая матрица</option>
+                <option value="Сканирование">Сканирование</option>
+              </optgroup>
+              <optgroup label="Арт и визуальные эффекты">
+                <option value="Краска на холсте">Краска на холсте</option>
+                <option value="Чернильные разводы">Чернильные разводы</option>
+                <option value="Глитч эффект">Глитч эффект</option>
+                <option value="Световые линии">Световые линии</option>
+                <option value="Дымка">Дымка</option>
+                <option value="Разбитое стекло">Разбитое стекло</option>
+              </optgroup>
+              <optgroup label="Цвет и свет">
+                <option value="Монохром">Монохром</option>
+                <option value="Тёплый свет">Тёплый свет</option>
+                <option value="Холодный свет">Холодный свет</option>
+                <option value="Контровой свет">Контровой свет</option>
+                <option value="Цветовые волны">Цветовые волны</option>
+                <option value="Световой градиент">Световой градиент</option>
+              </optgroup>
+              <optgroup label="Абстрактные сцены">
+                <option value="Пространственный сдвиг">Пространственный сдвиг</option>
+                <option value="Искажение формы">Искажение формы</option>
+                <option value="Плавающие фигуры">Плавающие фигуры</option>
+                <option value="Сломанная перспектива">Сломанная перспектива</option>
+                <option value="Фрактальная глубина">Фрактальная глубина</option>
+              </optgroup>
+              <optgroup label="Люди • Портреты">
+                <option value="Студийный фон">Студийный фон</option>
+                <option value="Размытый фон">Размытый фон</option>
+                <option value="Боке">Боке</option>
+                <option value="Темный портрет">Темный портрет</option>
+                <option value="Светлый портрет">Светлый портрет</option>
+                <option value="Офисный портрет">Офисный портрет</option>
+                <option value="Кинематографичный портрет" disabled>(Premium) Кинематографичный портрет</option>
+              </optgroup>
+              <optgroup label="Интерьеры">
+                <option value="Современный интерьер">Современный интерьер</option>
+                <option value="Минималистичный интерьер">Минималистичный интерьер</option>
+                <option value="Лофт">Лофт</option>
+                <option value="Домашний интерьер">Домашний интерьер</option>
+                <option value="Офис">Офис</option>
+                <option value="Студия">Студия</option>
+                <option value="Роскошный интерьер" disabled>(Premium) Роскошный интерьер</option>
+              </optgroup>
+              <optgroup label="Игры • Виртуальные миры">
+                <option value="Игровой мир">Игровой мир</option>
+                <option value="Фэнтези мир">Фэнтези мир</option>
+                <option value="RPG локация">RPG локация</option>
+                <option value="Пиксельный мир">Пиксельный мир</option>
+                <option value="Виртуальная реальность">Виртуальная реальность</option>
+                <option value="Метавселенная" disabled>(Premium) Метавселенная</option>
+              </optgroup>
+              <optgroup label="Индустриальные • Техно">
+                <option value="Завод">Завод</option>
+                <option value="Индустриальный город">Индустриальный город</option>
+                <option value="Кибер-лаборатория">Кибер-лаборатория</option>
+                <option value="Техно фон">Техно фон</option>
+                <option value="Цифровая матрица">Цифровая матрица</option>
+                <option value="Искусственный интеллект" disabled>(Premium) Искусственный интеллект</option>
+              </optgroup>
+              <optgroup label="Романтика • Настроение">
+                <option value="Романтический вечер">Романтический вечер</option>
+                <option value="Свечи">Свечи</option>
+                <option value="Мягкий свет">Мягкий свет</option>
+                <option value="Пастельные тона">Пастельные тона</option>
+                <option value="Сонный город">Сонный город</option>
+                <option value="Магическая атмосфера" disabled>(Premium) Магическая атмосфера</option>
+              </optgroup>
+              <optgroup label="Креатив • Необычное">
+                <option value="Сюрреализм">Сюрреализм</option>
+                <option value="Иллюзия">Иллюзия</option>
+                <option value="Геометрические формы">Геометрические формы</option>
+                <option value="Ломаная реальность">Ломаная реальность</option>
+                <option value="Психоделика" disabled>(Premium) Психоделика</option>
+              </optgroup>
+              <optgroup label="Базовые фоны">
+                <option value="Прозрачный">Прозрачный</option>
+                <option value="Разноцветный">Разноцветный</option>
+                <option value="Темный">Темный</option>
+                <option value="Заливка цветом">Заливка цветом</option>
+                <option value="Градиент" disabled>(Premium) Градиент</option>
+              </optgroup>
+              <optgroup label="Природа">
+                <option value="Летний сад">Летний сад</option>
+                <option value="Весенние цветы">Весенние цветы</option>
+                <option value="Поле цветов">Поле цветов</option>
+                <option value="Лесная тропа">Лесная тропа</option>
+                <option value="Озеро">Озеро</option>
+                <option value="Речной берег">Речной берег</option>
+                <option value="Джунгли">Джунгли</option>
+                <option value="Водопад">Водопад</option>
+              </optgroup>
+              <optgroup label="Лес / растения">
+                <option value="Лес">Лес</option>
+                <option value="Осенний лес">Осенний лес</option>
+                <option value="Дождливый лес">Дождливый лес</option>
+                <option value="Волшебный лес" disabled>(Premium) Волшебный лес</option>
+              </optgroup>
+              <optgroup label="Погода и время суток">
+                <option value="Закат">Закат</option>
+                <option value="Лунный свет">Лунный свет</option>
+                <option value="Ночной город">Ночной город</option>
+                <option value="Северное сияние">Северное сияние</option>
+                <option value="Космический шторм" disabled>(Premium) Космический шторм</option>
+              </optgroup>
+              <optgroup label="Океаны и вода">
+                <option value="Океанский вид">Океанский вид</option>
+                <option value="Пляж">Пляж</option>
+                <option value="Океанские глубины" disabled>(Premium) Океанские глубины</option>
+                <option value="Подводный город" disabled>(Premium) Подводный город</option>
+              </optgroup>
+              <optgroup label="Горы • Снег • Холод">
+                <option value="Горы">Горы</option>
+                <option value="Горный хребет">Горный хребет</option>
+                <option value="Снег">Снег</option>
+                <option value="Зимний пейзаж">Зимний пейзаж</option>
+                <option value="Полярный лед">Полярный лед</option>
+                <option value="Северный полюс" disabled>(Premium) Северный полюс</option>
+                <option value="Вулкан">Вулкан</option>
+                <option value="Парящие острова" disabled>(Premium) Парящие острова</option>
+                <option value="Лунная поверхность" disabled>(Premium) Лунная поверхность</option>
+              </optgroup>
+              <optgroup label="Пустыня • Жаркий климат">
+                <option value="Пустыня">Пустыня</option>
+                <option value="Пустынные дюны">Пустынные дюны</option>
+              </optgroup>
+              <optgroup label="Города и архитектура">
+                <option value="Городской пейзаж">Городской пейзаж</option>
+                <option value="Ночной город">Ночной город</option>
+                <option value="Статуя свободы">Статуя свободы</option>
+                <option value="Эйфелева башня">Эйфелева башня</option>
+                <option value="Футбольное поле">Футбольное поле</option>
+                <option value="Город" disabled>(Premium) Город</option>
+                <option value="Огни мегаполиса" disabled>(Premium) Огни мегаполиса</option>
+                <option value="Неоновый мегаполис" disabled>(Premium) Неоновый мегаполис</option>
+                <option value="Райский остров" disabled>(Premium) Райский остров</option>
+                <option value="Тадж-Махал" disabled>(Premium) Тадж-Махал</option>
+                <option value="Колизей" disabled>(Premium) Колизей</option>
+                <option value="Великая китайская стена" disabled>(Premium) Великая китайская стена</option>
+                <option value="Древний храм" disabled>(Premium) Древний храм</option>
+                <option value="Замок (здание)" disabled>(Premium) 🏰 Замок (здание)</option>
+                <option value="Замок (устройство)" disabled>(Premium) 🔒 Замок (устройство)</option>
+              </optgroup>
+              <optgroup label="Космос • Фантастика • Sci-Fi">
+                <option value="Космос">Космос</option>
+                <option value="Звездное небо">Звездное небо</option>
+                <option value="Галактика" disabled>(Premium) Галактика</option>
+                <option value="Космическая станция" disabled>(Premium) Космическая станция</option>
+                <option value="Фантастический мир" disabled>(Premium) Фантастический мир</option>
+                <option value="Футуризм" disabled>(Premium) Футуризм</option>
+                <option value="Подземный мир" disabled>(Premium) Подземный мир</option>
+              </optgroup>
+              <optgroup label="Художественные стили">
+                <option value="Акварель">Акварель</option>
+                <option value="Мозаика">Мозаика</option>
+                <option value="Ретро">Ретро</option>
+                <option value="Минимализм">Минимализм</option>
+                <option value="Киберпанк">Киберпанк</option>
+                <option value="Абстракция">Абстракция</option>
+                <option value="Неон" disabled>(Premium) Неон</option>
+              </optgroup>
+            </select>
+            <div class="hint">Фон помогает сделать картинку атмосфернее.</div>
+          </div>
+
+          <div class="field field--inline field--blur-control compact-hint">
             <label class="checkbox disabled-label" id="razmitiyPHONLabel" for="razmitiyPHON">
               <input type="checkbox" id="razmitiyPHON" disabled />
               <span>Размытие фона <span id="razmitiyPHONPremiumLabel">(Premium)</span></span>
@@ -402,29 +412,31 @@
             <div class="hint">Размытие фона делает фокус на главном объекте.</div>
           </div>
         </div>
-        <!-- Выбранные фото справа -->
-        <div class="field uploaded-field" id="previewsCont">
-          <div class="row-head uploaded-head">
-            <label>Выбранные фото</label>
-            <div class="hint">Нажмите на корзину, чтобы удалить.</div>
+
+        <div class="settings-row settings-row--tall">
+          <div class="field photo-upload-field">
+            <label for="fileInput" id="fileInputTextLabel">Загрузите фото (пример/референс)</label>
+            <input type="file" id="fileInput" multiple accept="image/*" />
+            <div id="dropHint" class="drop-hint" aria-live="polite">Перетащите сюда чтобы загрузить</div>
+            <textarea id="clipboardInput" rows="2" tabindex="0" placeholder="Вставьте фотографию"></textarea>
+            <button id="uploadButton" class="btn btn--secondary" onclick="uploadPhotos()">
+              <i class="fa-solid fa-upload"></i>
+              <span>Загрузить</span>
+            </button>
+            <div class="hint">Бесплатно до 3 фото, Premium до 6. <br>Загрузите фото для примера и так далее, чтобы получить более точные результаты.</div>
+            <div id="preloader" class="small-preloader" aria-live="polite">Загрузка...</div>
+            <div id="result" class="result"></div>
           </div>
-          <div id="previews" class="previews"></div>
         </div>
-      </div>
-      <!-- {Поле загрузки фото} -->
-      <div class="grid grid-2">
-        <div class="field photo-upload-field">
-          <label for="fileInput" id="fileInputTextLabel">Загрузите фото (пример/референс)</label>
-          <input type="file" id="fileInput" multiple accept="image/*" />
-          <div id="dropHint" class="drop-hint" aria-live="polite">Перетащите сюда чтобы загрузить</div>
-          <textarea id="clipboardInput" rows="2" tabindex="0" placeholder="Вставьте фотографию"></textarea>
-          <button id="uploadButton" class="btn btn--secondary" onclick="uploadPhotos()">
-            <i class="fa-solid fa-upload"></i>
-            <span>Загрузить</span>
-          </button>
-          <div class="hint">Бесплатно до 3 фото, Premium до 6. <br>Загрузите фото для примера и так далее, чтобы получить более точные результаты.</div>
-          <div id="preloader" class="small-preloader" aria-live="polite">Загрузка...</div>
-          <div id="result" class="result"></div>
+
+        <div class="settings-row settings-row--tall">
+          <div class="field uploaded-field" id="previewsCont">
+            <div class="row-head uploaded-head">
+              <label>Выбранные фото</label>
+              <div class="hint">Нажмите на корзину, чтобы удалить.</div>
+            </div>
+            <div id="previews" class="previews"></div>
+          </div>
         </div>
       </div>
     </section>
