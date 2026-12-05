@@ -1454,6 +1454,8 @@ function checkPremium() {
   updateTextLimit();
   updateExclusionsLimit();
   updateFieldUnlockButtons();
+  const photosBonusButton = document.getElementById('photosBonusBtn');
+  if (photosBonusButton) photosBonusButton.style.display = (!isPremium && localStorage.getItem('photosBonusUsed') !== 'true') ? 'block' : 'none';
 }
 function handleDailyPremium(afterGeneration) {
   const data = getStoredData();
