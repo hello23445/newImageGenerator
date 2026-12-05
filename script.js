@@ -1763,6 +1763,18 @@ function checkBadWords() {
 function fastGenerate() {
   localStorage.setItem('fastGenerationUsed', 'true');
   if (localStorage.getItem('premium') !== 'true') return;
+
+  // Ограничение быстрой генерации: не чаще одного запуска за 45 секунд.
+  const FAST_GENERATION_COOLDOWN_MS = 45 * 1000;
+  const FAST_GENERATION_LAST_STARTED_KEY = 'fastGenerationLastStartedAt';
+  const lastStartedAt = Number(localStorage.getItem(FAST_GENERATION_LAST_STARTED_KEY) || 0);
+  const remainingMs = FAST_GENERATION_COOLDOWN_MS - (Date.now() - lastStartedAt);
+  if (remainingMs > 0) {
+    const remainingSeconds = Math.ceil(remainingMs / 1000);
+    showAlert(`Быструю генерацию можно запускать не чаще одного раза в 45 секунд. Подождите ещё ${remainingSeconds} сек.`);
+    return;
+  }
+
   if (localStorage.getItem('downloaded_confirming') === '1') {
     openUploadReminderModal();
     return;
@@ -1798,6 +1810,9 @@ function fastGenerate() {
   if (textInput) textInput.style.background = '';
   if (!checkRulesAgree()) return;
   if (!validateInputs()) return;
+
+  // Фиксируем время только после успешной проверки формы и непосредственно перед запуском.
+  localStorage.setItem(FAST_GENERATION_LAST_STARTED_KEY, String(Date.now()));
   resetTempOpenedFields();
   localStorage.removeItem('fastGenerationUsed');
   fastGenModal.style.display = 'flex';
