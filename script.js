@@ -743,7 +743,7 @@ const PROMO_START_PARAM='rtghjgdxchgrdzxvjyrd2gd5hte7hfdx2_gfe24gfdwdhjut3mkl';
 const PROMO_DEADLINE=new Date(2026,11,6,0,0,0).getTime();
 function getPhotoUploadLimit(){return (localStorage.getItem('premium')==='true'?6:3)+(localStorage.getItem('photosBonusActive')==='true'?4:0);}
 function getTelegramStartParam(){const tg=window.Telegram?.WebApp?.initDataUnsafe?.start_param||'';const q=new URLSearchParams(location.search);return tg||q.get('tgWebAppStartParam')||q.get('startapp')||'';}
-function activateLimitedPremiumLink(){if(getTelegramStartParam()!==PROMO_START_PARAM||Date.now()>=PROMO_DEADLINE||localStorage.getItem('limitedPremiumLinkUsed')==='true')return;localStorage.setItem('limitedPremiumLinkUsed','true');localStorage.setItem('premium','true');localStorage.setItem('premiumFromPromo','true');localStorage.setItem('premiumSource','limited-startapp-link');localStorage.setItem('premiumActivationDate',new Date().toISOString());localStorage.setItem('premiumExpiryAt',String(Date.now()+7200000));localStorage.removeItem('premiumExpiry');}
+function activateLimitedPremiumLink(){if(getTelegramStartParam()!==PROMO_START_PARAM||Date.now()>=PROMO_DEADLINE||localStorage.getItem('limitedPremiumLinkUsed')==='true')return;localStorage.setItem('limitedPremiumLinkUsed','true');localStorage.setItem('premium','true');localStorage.setItem('premiumFromPromo','true');localStorage.setItem('premiumSource','limited-startapp-link');localStorage.setItem('premiumActivationDate',new Date().toISOString());const expiry=Date.now()+7200000;localStorage.setItem('premiumExpiryAt',String(expiry));localStorage.removeItem('premiumExpiry');window.setTimeout(()=>{if(Number(localStorage.getItem('premiumExpiryAt')||0)===expiry){localStorage.setItem('premium','false');['premiumFromPromo','premiumActivationDate','premiumExpiry','premiumDuration','premiumExpiryAt','premiumSource'].forEach(key=>localStorage.removeItem(key));if(typeof checkPremium==='function')checkPremium();}},7200000);}
 function openCrystalAddon(type){if(localStorage.getItem('premium')==='true')return;const m=document.getElementById('crystalAddonConfirmModal'),t=document.getElementById('crystalAddonConfirmText'),cost=type==='description'?20:25;if(!['description','photos'].includes(type)||!m||!t)return;if(getCrystals()<cost){showInsufficientCrystalsModal();return;}t.textContent=type==='description'?'Потратить 20 кристаллов, чтобы увеличить лимит описания на 500 символов для одной генерации?':'За 25 кристаллов вы сможете загрузить дополнительно 4 фотографии для примера.';m.dataset.addonType=type;m.style.display='flex';}
 function closeCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal');if(m){m.style.display='none';delete m.dataset.addonType;}}
 function confirmCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal'),type=m?.dataset.addonType,cost=type==='description'?20:25;if(!type||!spendCrystals(cost)){closeCrystalAddon();showInsufficientCrystalsModal();return;}if(type==='description'){localStorage.setItem('descriptionBonusActive','true');localStorage.setItem('descriptionBonusUsed','true');updateDescriptionLimit();}else{localStorage.setItem('photosBonusActive','true');localStorage.setItem('photosBonusUsed','true');const b=document.getElementById('photosBonusBtn');if(b)b.style.display='none';}closeCrystalAddon();}
@@ -1281,8 +1281,12 @@ function proceedToSend(messenger, contact) {
   incrementAttempts();
   localStorage.removeItem('descriptionBonusActive');
   localStorage.removeItem('photosBonusActive');
+  localStorage.removeItem('descriptionBonusUsed');
+  localStorage.removeItem('photosBonusUsed');
   localStorage.removeItem('premiumDeliveryUnlocks');
   updateDescriptionLimit();
+  const photosBonusButton = document.getElementById('photosBonusBtn');
+  if (photosBonusButton && localStorage.getItem('premium') !== 'true') photosBonusButton.style.display = 'block';
   checkBadWords();
   handleDailyPremium(true);
   messengerModal.style.display = 'none';
@@ -1514,6 +1518,7 @@ function checkPremiumOptions() {
   generateImage();
 }
 function checkBadWords() {
+  checkPremium();
   if (localStorage.getItem('premium') === 'true') {
     const t = document.getElementById('telegram');
     const w = document.getElementById('whatsapp');
