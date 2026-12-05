@@ -1689,7 +1689,9 @@
           </center>
         </div>
         <div id="errorMessage" style="display: none;">
-          <h2 class="error-message" style="color: white;">Ошибка: <span id="errorCode" style="display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; text-align: left; max-height: 45vh; overflow-y: auto;"></span></h2>
+          <h2 class="error-message" style="color: white;">Не удалось получить фото в приложении</h2>
+          <div id="errorCode" role="log" aria-live="polite" style="display: block; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-size: 12px; line-height: 1.45; text-align: left; max-height: 55vh; overflow: auto; padding: 12px; margin: 12px 0; background: rgba(0,0,0,.35); border-radius: 10px; user-select: text; -webkit-user-select: text;"></div>
+          <button id="copyErrorLogButton" class="btn btn--primary" style="display:none; width:100%; margin-bottom:10px;" onclick="copyAppDeliveryErrorLog()">Скопировать полный журнал ошибки</button>
           <button class="btn btn--secondary" onclick="goBack()">Назад</button>
         </div>
       </div>
@@ -1860,7 +1862,31 @@ text.addEventListener('input', function () {
       }, 2000);
     });
     </script>
-    <script type="module" src="script.js"></script>
+    <script>
+window.copyAppDeliveryErrorLog = async function() {
+  const el = document.getElementById('errorCode');
+  const value = el ? el.textContent : '';
+  if (!value) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    const button = document.getElementById('copyErrorLogButton');
+    if (button) {
+      const previous = button.textContent;
+      button.textContent = 'Журнал скопирован';
+      setTimeout(() => { button.textContent = previous; }, 1800);
+    }
+  } catch (error) {
+    if (el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  }
+};
+</script>
+<script type="module" src="script.js"></script>
     <!-- Admin editable script -->
 <script type="module" src="script.js"></script>
     <!-- Admin editable script -->
