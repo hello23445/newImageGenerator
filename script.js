@@ -759,11 +759,55 @@ function checkPromoCode() {
 
 const PHOTO_BONUS_COST=25, DESCRIPTION_BONUS_COST=20, PREMIUM_DELIVERY_COST=15;
 const PROMO_START_PARAM='rtghjgdxchgrdzxvjyrd2gd5hte7hfdx2_gfe24gfdwdhjut3mkl';
-const PROMO_DEADLINE=new Date(2026,11,6,0,0,0).getTime();
+const PROMO_DEADLINE=new Date(2026,11,7,0,0,0).getTime();
 function getPhotoUploadLimit(){return (localStorage.getItem('premium')==='true'?6:3)+(localStorage.getItem('photosBonusActive')==='true'?4:0);}
 updatePhotoUploadCounter();
 function getTelegramStartParam(){const tg=window.Telegram?.WebApp?.initDataUnsafe?.start_param||'';const q=new URLSearchParams(location.search);return tg||q.get('tgWebAppStartParam')||q.get('startapp')||'';}
-function activateLimitedPremiumLink(){if(getTelegramStartParam()!==PROMO_START_PARAM||Date.now()>=PROMO_DEADLINE||localStorage.getItem('limitedPremiumLinkUsed')==='true')return;localStorage.setItem('limitedPremiumLinkUsed','true');localStorage.setItem('premium','true');localStorage.setItem('premiumFromPromo','true');localStorage.setItem('premiumSource','limited-startapp-link');localStorage.setItem('premiumActivationDate',new Date().toISOString());const expiry=Date.now()+7200000;localStorage.setItem('premiumExpiryAt',String(expiry));localStorage.removeItem('premiumExpiry');window.setTimeout(()=>{if(Number(localStorage.getItem('premiumExpiryAt')||0)===expiry){localStorage.setItem('premium','false');['premiumFromPromo','premiumActivationDate','premiumExpiry','premiumDuration','premiumExpiryAt','premiumSource'].forEach(key=>localStorage.removeItem(key));if(typeof checkPremium==='function')checkPremium();if(typeof checkBadWords==='function')checkBadWords();}},7200000);}
+function showVoucherResult(title, message) {
+  const modal = document.getElementById('voucherResultModal');
+  const titleEl = document.getElementById('voucherResultTitle');
+  const messageEl = document.getElementById('voucherResultMessage');
+  if (titleEl) titleEl.textContent = title;
+  if (messageEl) messageEl.textContent = message;
+  if (modal) modal.style.display = 'flex';
+}
+function closeVoucherResultModal() {
+  const modal = document.getElementById('voucherResultModal');
+  if (modal) modal.style.display = 'none';
+}
+function activateLimitedPremiumLink() {
+  if (getTelegramStartParam() !== PROMO_START_PARAM) return;
+
+  if (Date.now() >= PROMO_DEADLINE) {
+    showVoucherResult('Срок действия ваучера истёк', 'Срок действия ваучера уже истек.');
+    return;
+  }
+
+  if (localStorage.getItem('limitedPremiumLinkUsed') === 'true') {
+    showVoucherResult('Ваучер уже был использован', 'Ваучер уже был использован.');
+    return;
+  }
+
+  localStorage.setItem('limitedPremiumLinkUsed', 'true');
+  localStorage.setItem('premium', 'true');
+  localStorage.setItem('premiumFromPromo', 'true');
+  localStorage.setItem('premiumSource', 'limited-startapp-link');
+  localStorage.setItem('premiumActivationDate', new Date().toISOString());
+  const expiry = Date.now() + 7200000;
+  localStorage.setItem('premiumExpiryAt', String(expiry));
+  localStorage.removeItem('premiumExpiry');
+  showVoucherResult('Ваучер успешно получен', 'Вы успешно получили Премиум на 2 часа!');
+
+  window.setTimeout(() => {
+    if (Number(localStorage.getItem('premiumExpiryAt') || 0) === expiry) {
+      localStorage.setItem('premium', 'false');
+      ['premiumFromPromo', 'premiumActivationDate', 'premiumExpiry', 'premiumDuration', 'premiumExpiryAt', 'premiumSource'].forEach(key => localStorage.removeItem(key));
+      if (typeof checkPremium === 'function') checkPremium();
+      if (typeof checkBadWords === 'function') checkBadWords();
+    }
+  }, 7200000);
+}
+window.closeVoucherResultModal = closeVoucherResultModal;
 function openCrystalAddon(type){if(localStorage.getItem('premium')==='true')return;const m=document.getElementById('crystalAddonConfirmModal'),t=document.getElementById('crystalAddonConfirmText'),cost=type==='description'?20:25;if(!['description','photos'].includes(type)||!m||!t)return;if(getCrystals()<cost){showInsufficientCrystalsModal();return;}t.textContent=(type==='description'?'Потратить 20 кристаллов, чтобы увеличить лимит описания на 500 символов для одной генерации?':'За 25 кристаллов вы сможете загрузить дополнительно 4 фотографии для примера.');const balance=document.getElementById('crystalAddonBalance');if(balance)balance.textContent=getCrystals();m.dataset.addonType=type;m.style.display='flex';}
 function closeCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal');if(m){m.style.display='none';delete m.dataset.addonType;}}
 function confirmCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal'),type=m?.dataset.addonType,cost=type==='description'?20:25;if(!type||!spendCrystals(cost)){closeCrystalAddon();showInsufficientCrystalsModal();return;}if(type==='description'){localStorage.setItem('descriptionBonusActive','true');localStorage.setItem('descriptionBonusUsed','true');updateDescriptionLimit();}else{localStorage.setItem('photosBonusActive','true');localStorage.setItem('photosBonusUsed','true');const b=document.getElementById('photosBonusBtn');if(b)b.style.display='none';updatePhotoUploadCounter();}closeCrystalAddon();}
