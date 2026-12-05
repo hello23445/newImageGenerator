@@ -58,7 +58,11 @@
         top: 8px;
       }
     }
-  </style>
+  .crystal-balance-chip { width:max-content; max-width:100%; margin:14px auto 18px; padding:9px 15px; display:flex; align-items:center; justify-content:center; gap:9px; border:1px solid rgba(56,189,248,.32); border-radius:999px; background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(34,211,238,.1)); color:#eaf6ff; font-size:15px; font-weight:850; box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08); }
+.crystal-balance-chip i { color:#38bdf8; filter:drop-shadow(0 0 5px rgba(56,189,248,.55)); }
+.crystal-balance-chip span { font-variant-numeric:tabular-nums; }
+
+</style>
 </head>
 <body class="with-bottom-nav">
   <!-- Fixed Bottom Navigation (moved to top for mobile optimization) -->
@@ -1493,8 +1497,8 @@
         <button class="btn btn--primary" onclick="closeValidationModal()" style="width: 100%;" title="Закрыть.">Закрыть</button>
       </div>
     </div>
-    <div id="crystalAddonConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение покупки</h2><p id="crystalAddonConfirmText" style="color:var(--text);text-align:center;"></p><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmCrystalAddon()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeCrystalAddon()">Отмена</button></div></div></div>
-    <div id="deliveryUnlockConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение</h2><p id="deliveryUnlockConfirmText" style="color:var(--text);text-align:center;"></p><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmPremiumDeliveryUnlock()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeDeliveryUnlockModal()">Отмена</button></div></div></div>
+    <div id="crystalAddonConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение покупки</h2><p id="crystalAddonConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><i class="fa-solid fa-gem"></i><span id="crystalAddonBalance"></span></div><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmCrystalAddon()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeCrystalAddon()">Отмена</button></div></div></div>
+    <div id="deliveryUnlockConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение</h2><p id="deliveryUnlockConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><i class="fa-solid fa-gem"></i><span id="deliveryUnlockBalance"></span></div><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmPremiumDeliveryUnlock()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeDeliveryUnlockModal()">Отмена</button></div></div></div>
     <!-- INSUFFICIENT CRYSTALS MODAL -->
     <div id="insufficientCrystalsModal" class="modal" style="display: none;">
       <div class="modal-content" style="background: var(--panel-bg); max-width: 400px;">
@@ -1890,7 +1894,7 @@ text.addEventListener('input', function () {
     <h2 style="color: #7eb3ff; text-align: center; margin-bottom: 10px;">
       <i class="fa-solid fa-gem"></i> Подтверждение
     </h2>
-    <p id="crystalSpendMessage" style="color: var(--text); text-align: center; margin-bottom: 20px; font-size: 16px;"></p>
+    <p id="crystalSpendMessage" style="color: var(--text); text-align: center; margin-bottom: 20px; font-size: 16px;"></p><div class="crystal-balance-chip"><i class="fa-solid fa-gem"></i><span id="crystalSpendBalance"></span></div>
     <div style="display: flex; gap: 10px; justify-content: center;">
       <button class="btn btn--primary" onclick="confirmCrystalSpend()" style="flex: 1;">Да</button>
       <button class="btn btn--secondary" onclick="cancelCrystalSpend()" style="flex: 1;">Отмена</button>
