@@ -353,8 +353,7 @@ function addSelectedFiles(newFiles) {
   const imageFiles = Array.from(newFiles).filter((file) => file && file.type.startsWith('image/'));
   if (imageFiles.length === 0) return;
 
-  const isPremium = localStorage.getItem('premium') === 'true';
-  const maxFiles = isPremium ? 6 : 3;
+  const maxFiles = getPhotoUploadLimit();
   if (selectedFiles.length + imageFiles.length > maxFiles) {
     showUploadLimitModal(maxFiles);
     return;
@@ -472,8 +471,7 @@ function uploadPhotos() {
     showAlert('Пожалуйста, выберите файлы для загрузки.');
     return;
   }
-  const isPremium = localStorage.getItem('premium') === 'true';
-  const maxFiles = isPremium ? 6 : 3;
+  const maxFiles = getPhotoUploadLimit();
   if (selectedFiles.length > maxFiles) {
     showUploadLimitModal(maxFiles);
     return;
@@ -739,16 +737,36 @@ function checkPromoCode() {
     warning.style.display = 'block';
   }
 }
+
+const PHOTO_BONUS_COST=25, DESCRIPTION_BONUS_COST=20, PREMIUM_DELIVERY_COST=15;
+const PROMO_START_PARAM='rtghjgdxchgrdzxvjyrd2gd5hte7hfdx2_gfe24gfdwdhjut3mkl';
+const PROMO_DEADLINE=new Date(2026,11,6,0,0,0).getTime();
+function getPhotoUploadLimit(){return (localStorage.getItem('premium')==='true'?6:3)+(localStorage.getItem('photosBonusActive')==='true'?4:0);}
+function getTelegramStartParam(){const tg=window.Telegram?.WebApp?.initDataUnsafe?.start_param||'';const q=new URLSearchParams(location.search);return tg||q.get('tgWebAppStartParam')||q.get('startapp')||'';}
+function activateLimitedPremiumLink(){if(getTelegramStartParam()!==PROMO_START_PARAM||Date.now()>=PROMO_DEADLINE||localStorage.getItem('limitedPremiumLinkUsed')==='true')return;localStorage.setItem('limitedPremiumLinkUsed','true');localStorage.setItem('premium','true');localStorage.setItem('premiumFromPromo','true');localStorage.setItem('premiumSource','limited-startapp-link');localStorage.setItem('premiumActivationDate',new Date().toISOString());localStorage.setItem('premiumExpiryAt',String(Date.now()+7200000));localStorage.removeItem('premiumExpiry');}
+function openCrystalAddon(type){if(localStorage.getItem('premium')==='true')return;const m=document.getElementById('crystalAddonConfirmModal'),t=document.getElementById('crystalAddonConfirmText'),cost=type==='description'?20:25;if(!['description','photos'].includes(type)||!m||!t)return;if(getCrystals()<cost){showInsufficientCrystalsModal();return;}t.textContent=type==='description'?'Потратить 20 кристаллов, чтобы увеличить лимит описания на 500 символов для одной генерации?':'За 25 кристаллов вы сможете загрузить дополнительно 4 фотографии для примера.';m.dataset.addonType=type;m.style.display='flex';}
+function closeCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal');if(m){m.style.display='none';delete m.dataset.addonType;}}
+function confirmCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal'),type=m?.dataset.addonType,cost=type==='description'?20:25;if(!type||!spendCrystals(cost)){closeCrystalAddon();showInsufficientCrystalsModal();return;}if(type==='description'){localStorage.setItem('descriptionBonusActive','true');localStorage.setItem('descriptionBonusUsed','true');updateDescriptionLimit();}else{localStorage.setItem('photosBonusActive','true');localStorage.setItem('photosBonusUsed','true');const b=document.getElementById('photosBonusBtn');if(b)b.style.display='none';}closeCrystalAddon();}
+function isDeliveryUnlocked(id){try{return JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]').includes(id);}catch(_){return false;}}
+let pendingDeliveryUnlock=null;
+function unlockPremiumDelivery(id){const names={whatsapp:'Отправить по WhatsApp',telegram:'Отправить по Telegram',app:'Получить в приложении'};if(!names[id]||localStorage.getItem('premium')==='true'||isDeliveryUnlocked(id))return;if(getCrystals()<15){showInsufficientCrystalsModal();return;}pendingDeliveryUnlock=id;const m=document.getElementById('deliveryUnlockConfirmModal'),t=document.getElementById('deliveryUnlockConfirmText');if(t)t.textContent=`Хотите потратить 15 кристаллов на разблокировку функции "${names[id]}" ?`;if(m)m.style.display='flex';}
+function closeDeliveryUnlockModal(){const m=document.getElementById('deliveryUnlockConfirmModal');if(m)m.style.display='none';pendingDeliveryUnlock=null;}
+function confirmPremiumDeliveryUnlock(){if(!pendingDeliveryUnlock)return;const id=pendingDeliveryUnlock;if(!spendCrystals(15)){closeDeliveryUnlockModal();showInsufficientCrystalsModal();return;}const a=JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('premiumDeliveryUnlocks',JSON.stringify(a));const r=document.getElementById(id);if(r){r.disabled=false;r.click();}checkBadWords();closeDeliveryUnlockModal();}
+function removePremiumOptionsAndRetry(){document.querySelectorAll('select').forEach(s=>{const o=s.options[s.selectedIndex];if(!o||!o.text.includes('Premium'))return;const r=Array.from(s.options).find(x=>!x.disabled&&!x.text.includes('Premium')&&x.value!=='none')||Array.from(s.options).find(x=>!x.text.includes('Premium'));if(r)s.value=r.value;});const m=document.getElementById('validationErrorModal');if(m)m.style.display='none';onGenerateClick();}
+window.openCrystalAddon=openCrystalAddon;window.closeCrystalAddon=closeCrystalAddon;window.confirmCrystalAddon=confirmCrystalAddon;window.unlockPremiumDelivery=unlockPremiumDelivery;window.closeDeliveryUnlockModal=closeDeliveryUnlockModal;window.confirmPremiumDeliveryUnlock=confirmPremiumDeliveryUnlock;window.removePremiumOptionsAndRetry=removePremiumOptionsAndRetry;
+activateLimitedPremiumLink();
 // --- UI limits & counters ---
 function updateDescriptionLimit() {
   const isPremium = localStorage.getItem('premium') === 'true';
-  const max = isPremium ? 1000 : 500;
+  const max = isPremium || localStorage.getItem('descriptionBonusActive') === 'true' ? 1000 : 500;
   if (descriptionInput) {
     descriptionInput.maxLength = max;
     if (descriptionInput.value.length > max) descriptionInput.value = descriptionInput.value.slice(0, max);
   }
   const counter = document.getElementById('descriptionCounter');
   if (counter && descriptionInput) counter.textContent = `${descriptionInput.value.length}/${max}`;
+  const bonusBtn = document.getElementById('descriptionBonusBtn');
+  if (bonusBtn) bonusBtn.style.display = (!isPremium && localStorage.getItem('descriptionBonusUsed') !== 'true') ? 'block' : 'none';
 }
 function updateTextLimit() {
   const isPremium = localStorage.getItem('premium') === 'true';
@@ -821,6 +839,8 @@ function showValidationError(message) {
   const errorText = document.getElementById('validationErrorText');
   if (modal && errorText) {
     errorText.textContent = message;
+    const removeBtn = document.getElementById('removePremiumOptionsBtn');
+    if (removeBtn) removeBtn.style.display = message.includes('Вы выбрали опцию, доступную только для премиум-пользователей') ? 'block' : 'none';
     modal.style.display = 'flex';
   }
 }
@@ -1259,6 +1279,11 @@ function proceedToSend(messenger, contact) {
     `21. Контакт: ${messenger} (${contact || 'app'})`
   ];
   incrementAttempts();
+  localStorage.removeItem('descriptionBonusActive');
+  localStorage.removeItem('photosBonusActive');
+  localStorage.removeItem('premiumDeliveryUnlocks');
+  updateDescriptionLimit();
+  checkBadWords();
   handleDailyPremium(true);
   messengerModal.style.display = 'none';
   botUnlockModal.style.display = 'none';
@@ -1345,6 +1370,11 @@ function BuyPremium() {
   window.location.href = 'premium.html';
 }
 function checkPremium() {
+  const premiumExpiryAt = Number(localStorage.getItem('premiumExpiryAt') || 0);
+  if (localStorage.getItem('premium') === 'true' && premiumExpiryAt && Date.now() >= premiumExpiryAt) {
+    localStorage.setItem('premium', 'false');
+    ['premiumFromPromo','premiumActivationDate','premiumExpiry','premiumDuration','premiumExpiryAt','premiumSource'].forEach(key => localStorage.removeItem(key));
+  }
   const premiumExpiry = localStorage.getItem('premiumExpiry');
   if (
     localStorage.getItem('premium') === 'true' &&
@@ -1393,7 +1423,7 @@ function checkPremium() {
     const p22 = document.getElementById('p22');
     if (p22) p22.style.display = 'block';
     const appRadio = document.getElementById('app');
-    if (appRadio) appRadio.disabled = true;
+    if (appRadio) appRadio.disabled = !isDeliveryUnlocked('app');
     if (exclusionsInput) {
       if (!tempOpenedFields.includes('exclusions')) {
         exclusionsInput.disabled = true;
@@ -1468,8 +1498,9 @@ function checkPremiumOptions() {
     if (qualitySelect) qualitySelect.style.borderColor = 'red';
     return;
   }
-  if (descriptionInput && descriptionInput.value.length > 500 && localStorage.getItem('premium') !== 'true') {
-    showValidationError('Описание не может превышать 500 символов для обычных пользователей.\nПожалуйста, купите премиум, чтобы увеличить лимит до 1000 символов.');
+  const descriptionMax = localStorage.getItem('premium') === 'true' || localStorage.getItem('descriptionBonusActive') === 'true' ? 1000 : 500;
+  if (descriptionInput && descriptionInput.value.length > descriptionMax) {
+    showValidationError(`Описание не может превышать ${descriptionMax} символов.`);
     return;
   }
   if (textInput && textInput.value.length > 30 && localStorage.getItem('premium') !== 'true') {
@@ -1495,12 +1526,15 @@ function checkBadWords() {
   } else {
     const t = document.getElementById('telegram');
     const w = document.getElementById('whatsapp');
-    if (t) t.disabled = true;
-    if (w) w.disabled = true;
+    if (t) t.disabled = !isDeliveryUnlocked('telegram');
+    if (w) w.disabled = !isDeliveryUnlocked('whatsapp');
     const p1 = document.getElementById('p1');
     const p2 = document.getElementById('p2');
-    if (p1) p1.style.display = 'inline-flex';
-    if (p2) p2.style.display = 'inline-flex';
+    if (p1) p1.style.display = isDeliveryUnlocked('whatsapp') ? 'none' : 'inline-flex';
+    if (p2) p2.style.display = isDeliveryUnlocked('telegram') ? 'none' : 'inline-flex';
+    const p22 = document.getElementById('p22');
+    if (p22) p22.style.display = isDeliveryUnlocked('app') ? 'none' : 'inline-flex';
+    [['whatsapp','unlockWhatsAppBtn'],['telegram','unlockTelegramBtn'],['app','unlockAppBtn']].forEach(([id,bid])=>{const b=document.getElementById(bid);if(b)b.style.display=isDeliveryUnlocked(id)?'none':'block';});
   }
   const descValue = (descriptionInput.value || '').toLowerCase();
   const textValue = (textInput.value || '').toLowerCase();
@@ -1753,9 +1787,7 @@ function showUploadLimitModal(maxFiles) {
   const modal = document.getElementById('uploadLimitModal');
   const message = document.getElementById('uploadLimitMessage');
   if (!modal || !message) return;
-  message.textContent = maxFiles === 6
-    ? 'Можно загрузить до 6-ти фотографий максимум!'
-    : 'Можно загрузить до 3-х фотографий максимум!\nЧтобы увеличить лимит, купите Премиум.';
+  message.textContent = `Можно загрузить до ${maxFiles} фотографий максимум!${localStorage.getItem('photosBonusActive') === 'true' ? '' : '\\nЧтобы увеличить лимит, купите Premium или используйте кристаллы.'}`;
   modal.style.display = 'flex';
 }
 
