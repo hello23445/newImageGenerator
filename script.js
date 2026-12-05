@@ -1433,7 +1433,14 @@ function proceedToSend(messenger, contact) {
         checkAttempts();
         document.getElementById('successMessage').style.display = 'none';
         document.getElementById('errorMessage').style.display = 'block';
-        document.getElementById('errorCode').textContent = error.message || 'Ошибка';
+        const errorDetails = [
+          `Тип ошибки: ${error?.name || 'Неизвестно'}`,
+          `Сообщение: ${error?.message || String(error || 'Неизвестная ошибка')}`,
+          error?.cause ? `Причина: ${error.cause.message || String(error.cause)}` : '',
+          `Состояние сети: ${navigator.onLine ? 'подключение есть' : 'устройство не подключено к сети'}`,
+          error?.stack ? `Стек ошибки:\n${error.stack}` : ''
+        ].filter(Boolean).join('\n\n');
+        document.getElementById('errorCode').textContent = errorDetails;
       });
   }
 }
