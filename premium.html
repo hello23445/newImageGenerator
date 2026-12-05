@@ -1391,16 +1391,18 @@ window.addEventListener('DOMContentLoaded', setActiveNav);
     <div class="purchase-request-actions">
       <button class="button" id="copyPremiumPurchaseMessageBtn" onclick="copyPremiumPurchaseMessage()">Скопировать сообщение</button>
       <a class="button support-link" href="https://t.me/Clickerstart_bot" target="_blank" rel="noopener noreferrer">Перейти к боту</a>
-      <button class="button danger" onclick="closePremiumSupportRequest()">Закрыть</button>
+      <button class="button purchase-close-btn" onclick="closePremiumSupportRequest()">Закрыть</button>
     </div>
   </div>
 </div>
 <style>
   .purchase-request-modal { width:min(440px,100%); }
   .purchase-request-textarea { width:100%; min-height:120px; resize:none; user-select:text; padding:12px; border:1px solid rgba(56,189,248,.3); border-radius:14px; background:rgba(2,6,23,.55)!important; color:#eef2ff!important; font:inherit; font-size:13px; line-height:1.5; }
-  .purchase-request-actions { display:grid; grid-template-columns:1fr; gap:9px; margin-top:8px; }
-  .purchase-request-actions .button { width:100%; min-height:42px; display:flex; align-items:center; justify-content:center; text-decoration:none; }
+  .purchase-request-actions { display:grid; grid-template-columns:1fr; gap:9px; margin-top:16px; }
+  .purchase-request-actions .button { width:100%; min-height:42px; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:none; }
+  .purchase-request-actions #copyPremiumPurchaseMessageBtn { background:linear-gradient(135deg,#3b82f6,#2563eb); color:#fff; }
   .purchase-request-actions .support-link { background:linear-gradient(135deg,#0f9d78,#059669); color:#fff; }
+  .purchase-request-actions .purchase-close-btn { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.10); color:#e2e8f0; }
 </style>
 </body>
 </html>
