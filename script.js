@@ -2456,14 +2456,8 @@ function showInsufficientCrystalsModal() {
   const modal = document.getElementById('insufficientCrystalsModal');
   if (!modal) return;
 
-  // Закрываем текущее модальное окно, чтобы окно о нехватке кристаллов
-  // не отображалось поверх него и было доступно пользователю.
-  document.querySelectorAll('.modal').forEach((openModal) => {
-    if (openModal !== modal) {
-      openModal.style.display = 'none';
-    }
-  });
-
+  // Не закрываем текущее окно: показываем сообщение о нехватке кристаллов поверх него.
+  modal.style.zIndex = '1001';
   modal.style.display = 'flex';
 }
 
