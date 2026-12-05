@@ -139,7 +139,8 @@
             <label for="description">Описание фото (обязательно)</label>
             <textarea id="description" rows="8" required maxlength="500" oninput="updateDescriptionLimit()" placeholder="Пример: город будущего в неоне."></textarea>
             <div class="counter" id="descriptionCounter">0/500</div>
-            <div class="hint">Бесплатно до 500 символов, Premium — до 1000.<br>Опишите каким должно быть изображение.</div>
+            <div class="hint">Бесплатно вы можете вводить до 500 символов, а с премиумом до 1 000.<br>Опишите каким должно быть изображение.</div>
+            <button type="button" id="descriptionBonusBtn" class="btn btn--secondary crystal-addon-btn" onclick="openCrystalAddon('description')">+500 символов за 20 <i class="fa-solid fa-gem"></i></button>
           </div>
         </div>
 
@@ -423,6 +424,8 @@
               <i class="fa-solid fa-upload"></i>
               <span>Загрузить</span>
             </button>
+            <button type="button" id="photosBonusBtn" class="btn btn--secondary crystal-addon-btn" onclick="openCrystalAddon('photos')">+4 фото за 25 <i class="fa-solid fa-gem"></i></button>
+            <div class="hint">За 25 кристаллов вы сможете загрузить дополнительно 4 фотографии для примера.</div>
             <div class="hint">Бесплатно до 3 фото, Premium до 6. <br>Загрузите фото для примера и так далее, чтобы получить более точные результаты.</div>
             <div id="preloader" class="small-preloader" aria-live="polite">Загрузка...</div>
             <div id="result" class="result"></div>
@@ -1486,9 +1489,12 @@
       <div class="modal-content" style="background: var(--panel-bg); max-width: 500px;">
         <h2 style="color: #d9d9d9; text-align: center;">Ошибка</h2>
         <p id="validationErrorText" style="color: #d9d9d9; text-align: center;"></p>
+        <button class="btn btn--secondary" id="removePremiumOptionsBtn" onclick="removePremiumOptionsAndRetry()" style="width: 100%; display: none; margin-bottom: 8px;">Убрать опции</button>
         <button class="btn btn--primary" onclick="closeValidationModal()" style="width: 100%;" title="Закрыть.">Закрыть</button>
       </div>
     </div>
+    <div id="crystalAddonConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение покупки</h2><p id="crystalAddonConfirmText" style="color:var(--text);text-align:center;"></p><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmCrystalAddon()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeCrystalAddon()">Отмена</button></div></div></div>
+    <div id="deliveryUnlockConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение</h2><p id="deliveryUnlockConfirmText" style="color:var(--text);text-align:center;"></p><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmPremiumDeliveryUnlock()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeDeliveryUnlockModal()">Отмена</button></div></div></div>
     <!-- INSUFFICIENT CRYSTALS MODAL -->
     <div id="insufficientCrystalsModal" class="modal" style="display: none;">
       <div class="modal-content" style="background: var(--panel-bg); max-width: 400px;">
@@ -1541,6 +1547,7 @@
               Отправить по WhatsApp <span id="p1" class="pill">(Premium)</span>
               <i class="fa-brands fa-whatsapp icon-end"></i>
             </label>
+            <button type="button" id="unlockWhatsAppBtn" class="btn btn--secondary delivery-unlock-btn" onclick="event.stopPropagation(); unlockPremiumDelivery('whatsapp')">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
           </div>
           <div class="radio-option" onclick="document.getElementById('email').click()">
             <input type="radio" name="messenger" id="email" value="email" />
@@ -1557,6 +1564,7 @@
               Отправить по Telegram <span id="p2" class="pill">(Premium)</span>
               <i class="fa-brands fa-telegram icon-end"></i>
             </label>
+            <button type="button" id="unlockTelegramBtn" class="btn btn--secondary delivery-unlock-btn" onclick="event.stopPropagation(); unlockPremiumDelivery('telegram')">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
           </div>
           <div class="radio-option" onclick="document.getElementById('telegramBot').click()">
             <input type="radio" name="messenger" id="telegramBot" value="telegramBot" />
@@ -1573,6 +1581,7 @@
               Получить в приложении <span id="p22" class="pill">(Premium)</span>
               <i class="fa-solid fa-mobile-screen icon-end"></i>
             </label>
+            <button type="button" id="unlockAppBtn" class="btn btn--secondary delivery-unlock-btn" onclick="event.stopPropagation(); unlockPremiumDelivery('app')">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
           </div>
         </div>
         <div id="emailOptions" style="display: none; margin-top: 12px;">
