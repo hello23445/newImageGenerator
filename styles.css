@@ -1434,3 +1434,9 @@ select {
 }
 
 .crystal-addon-btn,.delivery-unlock-btn{width:100%;margin-top:9px;display:none}.crystal-addon-btn .fa-gem,.delivery-unlock-btn .fa-gem{margin-left:4px}.delivery-unlock-btn{font-size:13px;padding:9px 12px}
+
+
+/* Crystal delivery confirmation must appear above the method-selection modal. */
+#deliveryUnlockConfirmModal {
+  z-index: 1005;
+}
