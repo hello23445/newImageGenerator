@@ -439,7 +439,9 @@ function updatePhotoUploadCounter() {
   const counter = document.getElementById('photoUploadCount');
   if (!counter) return;
   const maxFiles = typeof getPhotoUploadLimit === 'function' ? getPhotoUploadLimit() : 3;
-  counter.textContent = `Сейчас вы можете загрузить до: ${selectedFiles.length}/${maxFiles}`;
+  counter.textContent = `Сейчас вы можете загрузить до: ${maxFiles}`;
+  const uploadedCounter = document.getElementById('uploadedPhotoCount');
+  if (uploadedCounter) uploadedCounter.textContent = `Загружено фотографий: ${selectedFiles.length}/${maxFiles}`;
 }
 
 function displayPreviews() {
