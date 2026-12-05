@@ -1541,13 +1541,12 @@
         <h2 style="color: white;">Выберите способ получения результата</h2>
         <div class="radio-group">
           <div class="radio-option" onclick="document.getElementById('whatsapp').click()">
-            <input type="radio" name="messenger" id="whatsapp" value="whatsapp" disabled />
+            <input type="radio" name="messenger" id="whatsapp" value="whatsapp" />
             <label for="whatsapp">
               <i class="fa-brands fa-whatsapp"></i>
               Отправить по WhatsApp <span id="p1" class="pill">(Premium)</span>
               <i class="fa-brands fa-whatsapp icon-end"></i>
             </label>
-            <button type="button" id="unlockWhatsAppBtn" class="btn btn--secondary delivery-unlock-btn" onclick="event.stopPropagation(); unlockPremiumDelivery('whatsapp')">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
           </div>
           <div class="radio-option" onclick="document.getElementById('email').click()">
             <input type="radio" name="messenger" id="email" value="email" />
@@ -1558,13 +1557,12 @@
             </label>
           </div>
           <div class="radio-option" onclick="document.getElementById('telegram').click()">
-            <input type="radio" name="messenger" id="telegram" value="telegram" disabled />
+            <input type="radio" name="messenger" id="telegram" value="telegram" />
             <label for="telegram">
               <i class="fa-brands fa-telegram"></i>
               Отправить по Telegram <span id="p2" class="pill">(Premium)</span>
               <i class="fa-brands fa-telegram icon-end"></i>
             </label>
-            <button type="button" id="unlockTelegramBtn" class="btn btn--secondary delivery-unlock-btn" onclick="event.stopPropagation(); unlockPremiumDelivery('telegram')">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
           </div>
           <div class="radio-option" onclick="document.getElementById('telegramBot').click()">
             <input type="radio" name="messenger" id="telegramBot" value="telegramBot" />
@@ -1575,15 +1573,15 @@
             </label>
           </div>
           <div class="radio-option" onclick="document.getElementById('app').click()">
-            <input type="radio" name="messenger" id="app" value="app" disabled />
+            <input type="radio" name="messenger" id="app" value="app" />
             <label for="app">
               <i class="fa-solid fa-mobile-screen"></i>
               Получить в приложении <span id="p22" class="pill">(Premium)</span>
               <i class="fa-solid fa-mobile-screen icon-end"></i>
             </label>
-            <button type="button" id="unlockAppBtn" class="btn btn--secondary delivery-unlock-btn" onclick="event.stopPropagation(); unlockPremiumDelivery('app')">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
           </div>
         </div>
+        <button type="button" id="unlockSelectedDeliveryBtn" class="btn btn--secondary delivery-unlock-btn" onclick="unlockSelectedPremiumDelivery()">Открыть за 15 <i class="fa-solid fa-gem"></i></button>
         <div id="emailOptions" style="display: none; margin-top: 12px;">
           <div id="emailStoredOption" class="radio-option" onclick="document.getElementById('emailUseStored')?.click()">
             <input type="radio" name="emailOption" id="emailUseStored" value="stored" />
