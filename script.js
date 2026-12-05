@@ -478,7 +478,14 @@ function uploadPhotos() {
   console.log('Starting upload process. gasUrl:', gasUrl);
   console.log('Current origin:', window.location.origin);
   if (selectedFiles.length === 0) {
-    showAlert('Пожалуйста, выберите файлы для загрузки.');
+    const alertMessage = document.getElementById('alertMessage');
+    const alertModal = document.getElementById('alertModal');
+    if (alertMessage && alertModal) {
+      alertMessage.textContent = 'Пожалуйста, выберите файлы для загрузки.';
+      alertModal.style.display = 'flex';
+    } else {
+      showAlert('Пожалуйста, выберите файлы для загрузки.');
+    }
     return;
   }
   const maxFiles = getPhotoUploadLimit();
@@ -680,6 +687,8 @@ function setStoredData(data) {
   localStorage.setItem('imageGeneratorData', JSON.stringify(data));
 }
 function checkAttempts() {
+  // Проверка лимита обновляет состояние, но сама по себе не открывает окно.
+  if (noAttemptsModal) noAttemptsModal.style.display = 'none';
   const data = getStoredData();
   const today = new Date().toISOString().split('T')[0];
   if (!data.date || data.date !== today) {
@@ -895,12 +904,13 @@ function generateImage() {
     openUploadReminderModal();
     return;
   }
-  if (!validateInputs()) return;
-  resetTempOpenedFields();
+  // Окно об окончании попыток показываем только после нажатия «Сгенерировать».
   if (!checkAttempts()) {
     noAttemptsModal.style.display = 'flex';
     return;
   }
+  if (!validateInputs()) return;
+  resetTempOpenedFields();
   messengerModal.style.display = 'flex';
   // Hide all info blocks when modal opens
   if (userIdDisplay) userIdDisplay.style.display = 'none';
