@@ -458,6 +458,14 @@ body::after {
     color: #3b82f6;
     margin-bottom: 12px;
 }
+.purchase-request-modal { max-width: 420px; text-align: left; }
+.purchase-request-modal .modal-title { text-align: center; }
+.purchase-request-textarea { width:100%; min-height:118px; resize:none; user-select:text; padding:12px; border-radius:14px; border:1px solid rgba(56,189,248,.28); background:rgba(2,6,23,.55); color:#eaf4ff; font:inherit; font-size:13px; line-height:1.5; outline:none; }
+.purchase-request-actions { display:grid; grid-template-columns:1fr; gap:9px; margin-top:14px; }
+.purchase-request-actions .modal-btn { display:flex; align-items:center; justify-content:center; text-decoration:none; min-height:42px; }
+.btn-support { background:linear-gradient(135deg,#0f9d78,#059669); }
+@media (max-width:480px) { .purchase-request-textarea { min-height:130px; font-size:12px; } }
+
 .modal-buttons {
     display: flex;
     gap: 10px;
@@ -906,76 +914,27 @@ function addCrystals(amount) {
     return current;
 }
 
-async function createInvoiceLink(item) {
+function openCrystalPurchaseRequest(item) {
+    const message = 'Здравствуйте, мне бы хотелось оформить ' + formatNumber(item.crystals) + ' кристаллов за ' + formatNumber(item.price) + ' телеграм звёзд в приложении бота @GeneratorPhotosBot.';
+    const textarea = document.getElementById('crystalPurchaseMessage');
+    const copyButton = document.getElementById('copyCrystalPurchaseMessageBtn');
+    if (!textarea) return;
+    textarea.value = message;
+    if (copyButton) copyButton.textContent = 'Скопировать сообщение';
+    document.getElementById('crystalPurchaseRequestModal').classList.add('active');
+}
+function closeCrystalPurchaseRequest() { document.getElementById('crystalPurchaseRequestModal').classList.remove('active'); }
+async function copyCrystalPurchaseMessage() {
+    const textarea = document.getElementById('crystalPurchaseMessage');
+    const button = document.getElementById('copyCrystalPurchaseMessageBtn');
+    if (!textarea || !button) return;
     try {
-        const payload = `crystals_${item.crystals}_${Date.now()}`;
-        const formData = new URLSearchParams();
-        formData.append('title', `${item.crystals} кристаллов`);
-        formData.append('description', `Покупка ${item.crystals} кристаллов для Photo AI`);
-        formData.append('payload', payload);
-        formData.append('currency', 'XTR');
-        formData.append('prices', JSON.stringify([{ label: `${item.crystals} кристаллов`, amount: item.price }]));
-        
-        const response = await fetch(`https://api.telegram.org/bot${PAYMENT_BOT_TOKEN}/createInvoiceLink`, {
-            method: 'POST',
-            body: formData
-        });
-        const data = await response.json();
-        if (data.ok && data.result) {
-            return data.result;
-        } else {
-            console.error('Ошибка API:', data);
-            showMessageModal('❌ Ошибка при создании инвойса. Свяжитесь с администратором.');
-            return null;
-        }
-    } catch (error) {
-        console.error('Ошибка запроса:', error);
-        showMessageModal('❌ Ошибка подключения. Проверьте интернет.');
-        return null;
-    }
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(textarea.value);
+        else { textarea.focus(); textarea.select(); textarea.setSelectionRange(0, textarea.value.length); if (!document.execCommand('copy')) throw new Error('Copy failed'); }
+        button.textContent = 'Скопировано';
+    } catch (error) { textarea.focus(); textarea.select(); button.textContent = 'Выделите текст и скопируйте'; }
 }
-
-async function buy(index) {
-    const item = products[index];
-    if (!window.Telegram || !Telegram.WebApp) {
-        showMessageModal("Откройте в Telegram");
-        return;
-    }
-    if (PAYMENT_BOT_TOKEN === 'YOUR_PAYMENT_BOT_TOKEN_HERE') {
-        showMessageModal('❌ Платежи не настроены. Свяжитесь с администратором.');
-        return;
-    }
-    const tg = Telegram.WebApp;
-    const invoiceUrl = await createInvoiceLink(item);
-    if (!invoiceUrl) return;
-    
-    const cardElements = document.querySelectorAll('.card');
-    if (cardElements[index]) {
-        cardElements[index].classList.add('card-paying');
-    }
-    
-    tg.openInvoice(invoiceUrl, function(status) {
-        if (cardElements[index]) {
-            cardElements[index].classList.remove('card-paying');
-        }
-        if (status === 'paid' || status === 'success') {
-            const newTotal = addCrystals(item.crystals);
-            showMessageModal(`✅ Спасибо за покупку!\n\nПолучено: 💎 ${item.crystals}\nВсего кристаллов: ${newTotal}`);
-            if (tg.sendData) {
-                tg.sendData(JSON.stringify({
-                    action: 'purchase_complete',
-                    crystals: item.crystals,
-                    stars: item.price,
-                    timestamp: new Date().toISOString()
-                }));
-            }
-        } else if (status === 'failed') {
-            showMessageModal('❌ Ошибка платежа. Пожалуйста, попробуйте снова.');
-        } else if (status === 'pending') {
-            showMessageModal('⏳ Платеж обрабатывается...');
-        }
-    });
-}
+function buy(index) { const item = products[index]; if (item) openCrystalPurchaseRequest(item); }
 
 if (window.Telegram && window.Telegram.WebApp) {
     Telegram.WebApp.SettingsButton.show();
@@ -1007,5 +966,17 @@ function setActiveNav() {
 window.addEventListener('DOMContentLoaded', setActiveNav);
 </script>
 <script src="security.js" type="module"></script>
+<div class="modal-overlay" id="crystalPurchaseRequestModal">
+  <div class="modal-content purchase-request-modal">
+    <i class="fa-solid fa-gem modal-icon"></i>
+    <div class="modal-title">Для оформления покупки перейдите в нашего бота службы поддержки и отправьте ему это сообщение:</div>
+    <textarea id="crystalPurchaseMessage" class="purchase-request-textarea" readonly></textarea>
+    <div class="purchase-request-actions">
+      <button class="modal-btn btn-yes" id="copyCrystalPurchaseMessageBtn" onclick="copyCrystalPurchaseMessage()">Скопировать сообщение</button>
+      <a class="modal-btn btn-support" href="https://t.me/Clickerstart_bot" target="_blank" rel="noopener noreferrer">Перейти к боту</a>
+      <button class="modal-btn btn-no" onclick="closeCrystalPurchaseRequest()">Закрыть</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
