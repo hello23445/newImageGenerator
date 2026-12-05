@@ -2454,9 +2454,17 @@ function unlockFieldWithCrystals(fieldId, cost) {
 
 function showInsufficientCrystalsModal() {
   const modal = document.getElementById('insufficientCrystalsModal');
-  if (modal) {
-    modal.style.display = 'flex';
-  }
+  if (!modal) return;
+
+  // Закрываем текущее модальное окно, чтобы окно о нехватке кристаллов
+  // не отображалось поверх него и было доступно пользователю.
+  document.querySelectorAll('.modal').forEach((openModal) => {
+    if (openModal !== modal) {
+      openModal.style.display = 'none';
+    }
+  });
+
+  modal.style.display = 'flex';
 }
 
 function closeInsufficientCrystalsModal() {
