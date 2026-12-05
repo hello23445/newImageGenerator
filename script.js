@@ -768,7 +768,14 @@ function updateDescriptionLimit() {
   const counter = document.getElementById('descriptionCounter');
   if (counter && descriptionInput) counter.textContent = `${descriptionInput.value.length}/${max}`;
   const bonusBtn = document.getElementById('descriptionBonusBtn');
-  if (bonusBtn) bonusBtn.style.display = (!isPremium && localStorage.getItem('descriptionBonusUsed') !== 'true') ? 'block' : 'none';
+  const editModal = document.getElementById('editModal');
+  const editTextarea = document.getElementById('editTextarea');
+  const isDescriptionEditorOpen = !!editModal && editModal.style.display === 'flex' && editModal.dataset.editingField === 'description';
+  if (bonusBtn) bonusBtn.style.display = (!isPremium && localStorage.getItem('descriptionBonusUsed') !== 'true' && isDescriptionEditorOpen) ? 'block' : 'none';
+  if (isDescriptionEditorOpen && editTextarea) {
+    editTextarea.maxLength = max;
+    if (typeof updateEditCounter === 'function') updateEditCounter();
+  }
 }
 function updateTextLimit() {
   const isPremium = localStorage.getItem('premium') === 'true';
@@ -1959,7 +1966,7 @@ let currentEditAutoExpand = null;
 const fieldData = {
   'description': {
     title: 'Описание фото (обязательно)',
-    max: () => (localStorage.getItem('premium') === 'true' ? 1000 : 500),
+    max: () => (localStorage.getItem('premium') === 'true' || localStorage.getItem('descriptionBonusActive') === 'true' ? 1000 : 500),
     desc: 'Опишите желаемое фото.<br>Бесплатно вы можете вводить до 500 символов, а с премиумом до 1 000.'
   },
   'exclusions': {
@@ -2005,7 +2012,11 @@ function openEditModal(fieldId) {
   const desc = document.getElementById('editDesc');
   if (desc) desc.innerHTML = data.desc;
   const modal = document.getElementById('editModal');
-  if (modal) modal.style.display = 'flex';
+  if (modal) {
+    modal.dataset.editingField = fieldId;
+    modal.style.display = 'flex';
+  }
+  updateDescriptionLimit();
   textarea.focus();
   currentEditOriginalValue = textarea.value;
   currentEditHasChanges = false;
@@ -2049,7 +2060,12 @@ function updateEditCounter() {
 }
 function closeEditModal() {
   const modal = document.getElementById('editModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) {
+    modal.style.display = 'none';
+    delete modal.dataset.editingField;
+  }
+  const bonusBtn = document.getElementById('descriptionBonusBtn');
+  if (bonusBtn) bonusBtn.style.display = 'none';
   const textarea = document.getElementById('editTextarea');
   if (textarea && currentEditAutoExpand) {
     textarea.removeEventListener('input', currentEditAutoExpand);
