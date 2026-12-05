@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070e1d">
+<title>Друзья — CrN PhotoAI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--bg:#070e1d;--card:#111d32;--text:#fff;--muted:#8a9bb2;--accent:#38bdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;padding:20px 14px 110px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 10% 0%,rgba(59,130,246,.28),transparent 60%),radial-gradient(900px 500px at 90% 10%,rgba(34,211,238,.18),transparent 60%),#070e1d}
+.bottom-nav-fixed{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;width:min(100% - 20px,440px);display:flex;justify-content:center;align-items:center;gap:6px;background:rgba(15,23,42,.96);backdrop-filter:blur(20px);border:1px solid rgba(56,189,248,.25);border-radius:18px;padding:8px;box-shadow:0 10px 32px rgba(0,0,0,.45)}
+.bottom-nav-fixed .tab-btn{flex:1 1 0;min-width:0;background:transparent;border:0;color:rgba(255,255,255,.78);padding:8px 0;border-radius:12px;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;line-height:1}
+.bottom-nav-fixed .tab-btn i{font-size:16px}
+.bottom-nav-fixed .tab-btn .tab-label{font-size:10px;line-height:1.2;white-space:nowrap}
+.bottom-nav-fixed .tab-btn.active{background:rgba(56,189,248,.14);color:#38bdf8;border:1px solid rgba(56,189,248,.18)}
+.wrapper{max-width:760px;margin:0 auto}
+.back-center{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;padding:12px 0;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#0e7490);margin:8px 0 20px}
+.card{background:rgba(17,29,50,.86);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:24px 18px;box-shadow:0 14px 36px rgba(0,0,0,.25);text-align:center}
+.status-icon{width:72px;height:72px;border-radius:22px;margin:4px auto 18px;display:grid;place-items:center;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.22);color:#7dd3fc;font-size:30px}
+h1{font-size:23px;margin:0 0 12px}
+p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+@media(max-width:520px){.bottom-nav-fixed{bottom:12px;padding:6px}.bottom-nav-fixed .tab-btn{padding:10px 3px}.bottom-nav-fixed .tab-btn .tab-label{font-size:9px}}
+</style>
+</head>
+<body>
+<nav class="bottom-nav-fixed" aria-label="Фиксированная навигационная панель">
+  <a class="tab-btn" href="index.html"><i class="fa-solid fa-house"></i><span class="tab-label">Главная</span></a>
+  <a class="tab-btn active" href="friends.html" aria-current="page"><i class="fa-solid fa-user-group"></i><span class="tab-label">Друзья</span></a>
+  <a class="tab-btn" href="premium.html"><i class="fa-solid fa-crown"></i><span class="tab-label">Премиум</span></a>
+  <a class="tab-btn" href="crystals.html"><i class="fa-solid fa-gem"></i><span class="tab-label">Баланс</span></a>
+  <a class="tab-btn" href="menu.html"><i class="fa-solid fa-bars"></i><span class="tab-label">Меню</span></a>
+</nav>
+<main class="wrapper">
+  <a class="back-center" href="index.html">← Вернуться назад</a>
+  <section class="card">
+    <div class="status-icon"><i class="fa-solid fa-user-group"></i></div>
+    <h1>Друзья</h1>
+    <p>Раздел находится в разработке. Мы работаем над ним — загляните позже.</p>
+  </section>
+</main>
+<script>
+if(window.Telegram?.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}
+</script>
+</body>
+</html>
