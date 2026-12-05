@@ -146,7 +146,6 @@
             <textarea id="description" rows="8" required maxlength="500" oninput="updateDescriptionLimit()" placeholder="Пример: город будущего в неоне."></textarea>
             <div class="counter" id="descriptionCounter">0/500</div>
             <div class="hint">Бесплатно вы можете вводить до 500 символов, а с премиумом до 1 000.<br>Опишите каким должно быть изображение.</div>
-            <button type="button" id="descriptionBonusBtn" class="btn btn--secondary crystal-addon-btn" onclick="openCrystalAddon('description')">+500 символов за 20 <i class="fa-solid fa-gem"></i></button>
           </div>
         </div>
 
@@ -1477,8 +1476,8 @@
         <h2 style="color: #d9d9d9; text-align: center;">Удиви меня</h2>
         <p style="color: #d9d9d9; text-align: center;">Будут применены случайные параметры и описание. Продолжить?</p>
         <div class="grid grid-2">
-          <button class="btn btn--primary" onclick="confirmSurprise()" title="Применить случайные параметры.">Да</button>
-          <button class="btn btn--secondary" onclick="closeSurpriseModal()" title="Отменить.">Нет</button>
+          <button class="btn btn--primary" onclick="confirmSurprise()" title="Применить случайные параметры.">Продолжить</button>
+          <button class="btn btn--secondary" onclick="closeSurpriseModal()" title="Отменить.">Отмена</button>
         </div>
       </div>
     </div>
@@ -1499,8 +1498,8 @@
         <button class="btn btn--primary" onclick="closeValidationModal()" style="width: 100%;" title="Закрыть.">Закрыть</button>
       </div>
     </div>
-    <div id="crystalAddonConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение покупки</h2><p id="crystalAddonConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><span id="crystalAddonBalance"></span></div><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmCrystalAddon()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeCrystalAddon()">Отмена</button></div></div></div>
-    <div id="deliveryUnlockConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение</h2><p id="deliveryUnlockConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><span id="deliveryUnlockBalance"></span></div><div style="display:flex;gap:10px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmPremiumDeliveryUnlock()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeDeliveryUnlockModal()">Отмена</button></div></div></div>
+    <div id="crystalAddonConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение покупки</h2><p id="crystalAddonConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><span id="crystalAddonBalance"></span></div><div style="display:flex;gap:10px;margin-top:18px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmCrystalAddon()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeCrystalAddon()">Отмена</button></div></div></div>
+    <div id="deliveryUnlockConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение</h2><p id="deliveryUnlockConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><span id="deliveryUnlockBalance"></span></div><div style="display:flex;gap:10px;margin-top:18px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmPremiumDeliveryUnlock()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeDeliveryUnlockModal()">Отмена</button></div></div></div>
     <!-- INSUFFICIENT CRYSTALS MODAL -->
     <div id="insufficientCrystalsModal" class="modal" style="display: none;">
       <div class="modal-content" style="background: var(--panel-bg); max-width: 400px;">
@@ -1763,6 +1762,7 @@
           <textarea id="editTextarea" style="width: 100%;"></textarea>
           <div id="editCounter" class="counter" style="color:white;"></div>
           <div id="editDesc" class="hint" style="color:white;"></div>
+          <button type="button" id="descriptionBonusBtn" class="btn btn--secondary crystal-addon-btn" onclick="openCrystalAddon(\'description\')" style="display:none; width:100%; margin-top:12px;">+500 символов за 20 <i class="fa-solid fa-gem"></i></button>
         </div>
         <div class="modal-buttons" style="align-items: center; justify-content: center; display: flex; gap: 10px; flex-wrap: wrap;">
           <button id="saveEdit" class="btn btn--primary" title="Сохранить изменения.">Сохранить</button>
