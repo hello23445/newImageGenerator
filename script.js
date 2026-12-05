@@ -2263,7 +2263,9 @@ function showCrystalSpendConfirmModal(fieldId, cost) {
   const message = document.getElementById('crystalSpendMessage');
   if (modal && message) {
     const fieldLabel = document.querySelector(`label[for="${fieldId}"]`)?.textContent.trim() || fieldId;
-    message.textContent = `Потратить ${cost} кристаллов на разблокировку поля "${fieldLabel}"?`;\n    const balance = document.getElementById("crystalSpendBalance");\n    if (balance) balance.textContent = getCrystals();
+    message.textContent = `Потратить ${cost} кристаллов на разблокировку поля "${fieldLabel}"?`;
+    const balance = document.getElementById("crystalSpendBalance");
+    if (balance) balance.textContent = getCrystals();
     modal.pendingFieldId = fieldId;
     modal.pendingCost = cost;
     modal.style.display = 'flex';
