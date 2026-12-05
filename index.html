@@ -63,33 +63,34 @@
 .crystal-balance-chip span::before { content:"Баланс: "; opacity:.8; font-weight:500; }
 .crystal-balance-chip span::after { content:" 💎"; }
 #crystalAddonConfirmModal .modal-content, #deliveryUnlockConfirmModal .modal-content, #crystalSpendConfirmModal .modal-content { position:relative; padding-top:42px; }
+#crystalAddonConfirmModal { z-index: 100000 !important; }
 
 </style>
 </head>
 <body class="with-bottom-nav">
   <!-- Fixed Bottom Navigation (moved to top for mobile optimization) -->
   <div class="tabs-container bottom-nav-fixed" id="bottomTabs" aria-label="Фиксированная навигационная панель">
-    <a title="Главная" type="button" class="tab-btn active" aria-label="Главная" href="index.html" onclick="event.preventDefault(); handleSectionSwitch('index.html', 'Главная')">
-      <i class="fa-solid fa-house"></i>
-      <span class="tab-label">Главная</span>
-    </a>
-    <a title="Тут вы можете пополнить свой баланс кристаллов." type="button" class="tab-btn" aria-label="Баланс" href="crystals.html" onclick="event.preventDefault(); handleSectionSwitch('crystals.html', 'Баланс')">
-      <i class="fa-solid fa-gem"></i>
-      <span class="tab-label" style="white-space: nowrap; font-size: 11px;">Баланс</span>
-    </a>
-    <a title="Тут вы можете приобрести премиум и получить доступ к расширенным возможностям." type="button" class="tab-btn" aria-label="Премиум" href="premium.html" onclick="event.preventDefault(); handleSectionSwitch('premium.html', 'Премиум')">
-      <i class="fa-solid fa-crown"></i>
-      <span class="tab-label">Премиум</span>
-    </a>
-    <a title="Тут вы можете создавать свой API-ключ и подключить генерацию изображений к своим сайтам, ботам и приложениям." type="button" class="tab-btn" aria-label="API" href="api.html" onclick="event.preventDefault(); handleSectionSwitch('api.html', 'API')">
-      <i class="fa-solid fa-key"></i>
-      <span class="tab-label">API-ключ</span>
-    </a>
-    <a title="Открыть дополнительные опции" type="button" class="tab-btn" aria-label="Меню" href="menu.html" onclick="event.preventDefault(); handleSectionSwitch('menu.html', 'Меню')">
-      <i class="fa-solid fa-bars"></i>
-      <span class="tab-label">Меню</span>
-    </a>
-  </div>
+  <a title="Главная" type="button" class="tab-btn active" aria-label="Главная" href="index.html" onclick="event.preventDefault(); handleSectionSwitch('index.html', 'Главная')">
+    <i class="fa-solid fa-house"></i>
+    <span class="tab-label">Главная</span>
+  </a>
+  <a title="Раздел друзей" type="button" class="tab-btn" aria-label="Друзья" href="friends.html" onclick="event.preventDefault(); handleSectionSwitch('friends.html', 'Друзья')">
+    <i class="fa-solid fa-user-group"></i>
+    <span class="tab-label">Друзья</span>
+  </a>
+  <a title="Тут вы можете приобрести премиум и получить доступ к расширенным возможностям." type="button" class="tab-btn" aria-label="Премиум" href="premium.html" onclick="event.preventDefault(); handleSectionSwitch('premium.html', 'Премиум')">
+    <i class="fa-solid fa-crown"></i>
+    <span class="tab-label">Премиум</span>
+  </a>
+  <a title="Тут вы можете пополнить свой баланс кристаллов." type="button" class="tab-btn" aria-label="Баланс" href="crystals.html" onclick="event.preventDefault(); handleSectionSwitch('crystals.html', 'Баланс')">
+    <i class="fa-solid fa-gem"></i>
+    <span class="tab-label" style="white-space: nowrap; font-size: 11px;">Баланс</span>
+  </a>
+  <a title="Открыть дополнительные опции" type="button" class="tab-btn" aria-label="Меню" href="menu.html" onclick="event.preventDefault(); handleSectionSwitch('menu.html', 'Меню')">
+    <i class="fa-solid fa-bars"></i>
+    <span class="tab-label">Меню</span>
+  </a>
+</div>
 
   <div id="pagePreloader" class="page-preloader" aria-live="polite" aria-label="Загрузка сайта">
     <div class="page-preloader__content">
@@ -432,6 +433,7 @@
             <button type="button" id="photosBonusBtn" class="btn btn--secondary crystal-addon-btn" onclick="openCrystalAddon('photos')">+4 фото за 25 <i class="fa-solid fa-gem"></i></button>
             <div class="hint">За 25 кристаллов вы сможете загрузить дополнительно 4 фотографии для примера.</div>
             <div class="hint">Бесплатно до 3 фото, Premium до 6. <br>Загрузите фото для примера и так далее, чтобы получить более точные результаты.</div>
+            <div class="hint" id="photoUploadCount" aria-live="polite">Сейчас вы можете загрузить до: 0/3</div>
             <div id="preloader" class="small-preloader" aria-live="polite">Загрузка...</div>
             <div id="result" class="result"></div>
           </div>
@@ -623,11 +625,13 @@
               <option value="ChatGPT 5.2">ChatGPT 5.2</option>
               <option value="ChatGPT 5.3" disabled>(Premium)ChatGPT 5.3</option>
               <option value="ChatGPT 5.4" disabled>(Premium)ChatGPT 5.4</option>
+              <option value="ChatGPT 5.5" disabled>(Premium)ChatGPT 5.5</option>
               <option value="ChatGPT Go" disabled>(Premium)ChatGPT Go</option>
               <option value="ChatGPT Plus" disabled>(Premium)ChatGPT Plus</option>
               <option value="ChatGPT Pro" disabled>(Premium)ChatGPT Pro</option>
             </optgroup>
             <optgroup label="Google">
+              <option value="Gemini Auto">Gemini Auto</option>
               <option value="Gemini">Gemini</option>
               <option value="Gemini 3.5 Flash-Lite">Gemini 3.5 Flash-Lite</option>
               <option value="Gemini 3.6 Flash">Gemini 3.6 Flash</option>
@@ -1475,9 +1479,9 @@
       <div class="modal-content" style="background: var(--panel-bg); max-width: 400px;">
         <h2 style="color: #d9d9d9; text-align: center;">Удиви меня</h2>
         <p style="color: #d9d9d9; text-align: center;">Будут применены случайные параметры и описание. Продолжить?</p>
-        <div class="grid grid-2">
-          <button class="btn btn--primary" onclick="confirmSurprise()" title="Применить случайные параметры.">Продолжить</button>
-          <button class="btn btn--secondary" onclick="closeSurpriseModal()" title="Отменить.">Отмена</button>
+        <div class="grid grid-2" style="display:flex;gap:10px;margin-top:18px;">
+          <button class="btn btn--primary" style="flex:1;min-width:0;" onclick="confirmSurprise()" title="Применить случайные параметры.">Продолжить</button>
+          <button class="btn btn--secondary" style="flex:1;min-width:0;" onclick="closeSurpriseModal()" title="Отменить.">Отмена</button>
         </div>
       </div>
     </div>
@@ -1494,8 +1498,10 @@
       <div class="modal-content" style="background: var(--panel-bg); max-width: 500px;">
         <h2 style="color: #d9d9d9; text-align: center;">Ошибка</h2>
         <p id="validationErrorText" style="color: #d9d9d9; text-align: center;"></p>
-        <button class="btn btn--secondary" id="removePremiumOptionsBtn" onclick="removePremiumOptionsAndRetry()" style="width: 100%; display: none; margin-bottom: 8px;">Убрать опции</button>
-        <button class="btn btn--primary" onclick="closeValidationModal()" style="width: 100%;" title="Закрыть.">Закрыть</button>
+        <div class="validation-error-actions" style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn btn--secondary" id="removePremiumOptionsBtn" onclick="removePremiumOptionsAndRetry()" style="flex:1;min-width:0;display:none;margin-bottom:0;">Убрать опции</button>
+          <button class="btn btn--primary" onclick="closeValidationModal()" style="flex:1;min-width:0;width:auto;" title="Закрыть.">Закрыть</button>
+        </div>
       </div>
     </div>
     <div id="crystalAddonConfirmModal" class="modal" style="display:none;"><div class="modal-content" style="background:var(--panel-bg);max-width:420px;"><h2 style="color:#7eb3ff;text-align:center;">Подтверждение покупки</h2><p id="crystalAddonConfirmText" style="color:var(--text);text-align:center;"></p><div class="crystal-balance-chip"><span id="crystalAddonBalance"></span></div><div style="display:flex;gap:10px;margin-top:18px;"><button type="button" class="btn btn--primary" style="flex:1;" onclick="confirmCrystalAddon()">Подтвердить</button><button type="button" class="btn btn--secondary" style="flex:1;" onclick="closeCrystalAddon()">Отмена</button></div></div></div>
