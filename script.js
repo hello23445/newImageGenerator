@@ -1399,7 +1399,7 @@ function proceedToSend(messenger, contact) {
     const appDeliveryLog = {
       startedAt: new Date().toISOString(),
       requestId: globalThis.crypto?.randomUUID?.() || `req-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      endpoint: (() => { try { const u = new URL(GAS_URL); return u.origin + u.pathname.replace(/\\/s\\/[^/]+\\//, '/s/[скрытый deployment ID]/'); } catch (_) { return 'URL не удалось разобрать'; } })(),
+      endpoint: (() => { try { const u = new URL(GAS_URL); return u.origin + u.pathname.replace(/\/s\/[^/]+\//, '/s/[скрытый deployment ID]/'); } catch (_) { return 'URL не удалось разобрать'; } })(),
       method: 'POST',
       mode: 'cors',
       credentials: 'omit',
@@ -1437,7 +1437,7 @@ function proceedToSend(messenger, contact) {
           ok: response.ok,
           type: response.type,
           redirected: response.redirected,
-          responseUrl: (() => { try { const u = new URL(response.url); return u.origin + u.pathname.replace(/\\/s\\/[^/]+\\//, '/s/[скрытый deployment ID]/'); } catch (_) { return 'недоступен'; } })(),
+          responseUrl: (() => { try { const u = new URL(response.url); return u.origin + u.pathname.replace(/\/s\/[^/]+\//, '/s/[скрытый deployment ID]/'); } catch (_) { return 'недоступен'; } })(),
           contentType: response.headers.get('content-type'),
           headers: Array.from(response.headers.entries())
         };
