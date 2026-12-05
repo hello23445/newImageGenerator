@@ -817,7 +817,7 @@ function unlockSelectedPremiumDelivery(){const selected=document.querySelector('
 let pendingDeliveryUnlock=null;
 function unlockPremiumDelivery(id){const names={whatsapp:'Отправить по WhatsApp',telegram:'Отправить по Telegram',app:'Получить в приложении'};if(!names[id]||localStorage.getItem('premium')==='true'||isDeliveryUnlocked(id))return;if(getCrystals()<15){showInsufficientCrystalsModal();return;}pendingDeliveryUnlock=id;const m=document.getElementById('deliveryUnlockConfirmModal'),t=document.getElementById('deliveryUnlockConfirmText');if(t)t.textContent=`Хотите потратить 15 кристаллов на разблокировку функции "${names[id]}"?`;const balance=document.getElementById('deliveryUnlockBalance');if(balance)balance.textContent=getCrystals();if(m)m.style.display='flex';}
 function closeDeliveryUnlockModal(){const m=document.getElementById('deliveryUnlockConfirmModal');if(m)m.style.display='none';pendingDeliveryUnlock=null;}
-function confirmPremiumDeliveryUnlock(){if(!pendingDeliveryUnlock)return;const id=pendingDeliveryUnlock;if(!spendCrystals(15)){closeDeliveryUnlockModal();showInsufficientCrystalsModal();return;}const a=JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('premiumDeliveryUnlocks',JSON.stringify(a));const r=document.getElementById(id);if(r){r.disabled=false;r.checked=true;}checkBadWords();updateDeliveryUnlockButton();closeDeliveryUnlockModal();}
+function confirmPremiumDeliveryUnlock(){if(!pendingDeliveryUnlock)return;const id=pendingDeliveryUnlock;if(!spendCrystals(15)){closeDeliveryUnlockModal();showInsufficientCrystalsModal();return;}const a=JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('premiumDeliveryUnlocks',JSON.stringify(a));if(id==='app')localStorage.setItem('appDeliveryUnlockPaid','true');const r=document.getElementById(id);if(r){r.disabled=false;r.checked=true;}checkBadWords();updateDeliveryUnlockButton();closeDeliveryUnlockModal();}
 function removePremiumOptionsAndRetry(){document.querySelectorAll('select').forEach(s=>{const o=s.options[s.selectedIndex];if(!o||!o.text.includes('Premium'))return;const r=Array.from(s.options).find(x=>!x.disabled&&!x.text.includes('Premium')&&x.value!=='none')||Array.from(s.options).find(x=>!x.text.includes('Premium'));if(r)s.value=r.value;});const m=document.getElementById('validationErrorModal');if(m)m.style.display='none';onGenerateClick();}
 window.openCrystalAddon=openCrystalAddon;window.closeCrystalAddon=closeCrystalAddon;window.confirmCrystalAddon=confirmCrystalAddon;window.unlockPremiumDelivery=unlockPremiumDelivery;window.unlockSelectedPremiumDelivery=unlockSelectedPremiumDelivery;window.closeDeliveryUnlockModal=closeDeliveryUnlockModal;window.confirmPremiumDeliveryUnlock=confirmPremiumDeliveryUnlock;window.removePremiumOptionsAndRetry=removePremiumOptionsAndRetry;
 activateLimitedPremiumLink();
@@ -1398,22 +1398,38 @@ function proceedToSend(messenger, contact) {
     const data = { action: 'write', token: userToken, params: params };
     fetch(GAS_URL, {
       method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      redirect: 'follow',
       body: JSON.stringify(data)
     })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        return response.json();
+      })
       .then((result) => {
         if (result.status === 'success') {
+          localStorage.removeItem('appDeliveryUnlockPaid');
           localStorage.setItem('pendingRequest', JSON.stringify({ token: userToken, params: params.join('\n') }));
           pendingRequest = { token: userToken, params: params.join('\n') };
           window.location.href = 'generatingImage.html';
         } else {
-          throw new Error(result.error);
+          throw new Error(result.error || 'Не удалось отправить запрос');
         }
       })
       .catch((error) => {
         const storedData = getStoredData();
         storedData.attempts = Math.max(0, (storedData.attempts || 0) - 1);
         setStoredData(storedData);
+
+        // Возвращаем оплату разблокировки «Получить в приложении» при ошибке отправки.
+        if (localStorage.getItem('appDeliveryUnlockPaid') === 'true') {
+          setCrystals(getCrystals() + 15);
+          localStorage.removeItem('appDeliveryUnlockPaid');
+          showAlert('15 кристаллов возвращены на баланс из-за ошибки отправки.');
+        }
+
         checkAttempts();
         document.getElementById('successMessage').style.display = 'none';
         document.getElementById('errorMessage').style.display = 'block';
