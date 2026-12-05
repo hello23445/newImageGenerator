@@ -1396,52 +1396,140 @@ function proceedToSend(messenger, contact) {
     if (mb) mb.style.display = 'none';
     const userToken = getUserToken();
     const data = { action: 'write', token: userToken, params: params };
-    fetch(GAS_URL, {
+    const appDeliveryLog = {
+      startedAt: new Date().toISOString(),
+      requestId: globalThis.crypto?.randomUUID?.() || `req-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      endpoint: (() => { try { const u = new URL(GAS_URL); return u.origin + u.pathname.replace(/\\/s\\/[^/]+\\//, '/s/[скрытый deployment ID]/'); } catch (_) { return 'URL не удалось разобрать'; } })(),
       method: 'POST',
       mode: 'cors',
       credentials: 'omit',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       redirect: 'follow',
-      body: JSON.stringify(data)
-    })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        return response.json();
-      })
-      .then((result) => {
-        if (result.status === 'success') {
-          localStorage.removeItem('appDeliveryUnlockPaid');
-          localStorage.setItem('pendingRequest', JSON.stringify({ token: userToken, params: params.join('\n') }));
-          pendingRequest = { token: userToken, params: params.join('\n') };
-          window.location.href = 'generatingImage.html';
-        } else {
-          throw new Error(result.error || 'Не удалось отправить запрос');
+      action: data.action,
+      paramsCount: Array.isArray(params) ? params.length : 0,
+      requestBodyBytes: new Blob([JSON.stringify(data)]).size,
+      userAgent: navigator.userAgent,
+      platform: navigator.platform || 'неизвестно',
+      language: navigator.language || 'неизвестно',
+      onlineAtStart: navigator.onLine,
+      telegramPlatform: window.Telegram?.WebApp?.platform || 'не Telegram WebApp',
+      telegramVersion: window.Telegram?.WebApp?.version || 'неизвестно',
+      response: null,
+      responseBody: null,
+      finishedAt: null,
+      elapsedMs: null
+    };
+    const deliveryStarted = performance.now();
+
+    (async () => {
+      try {
+        const response = await fetch(GAS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          redirect: 'follow',
+          body: JSON.stringify(data)
+        });
+
+        appDeliveryLog.response = {
+          status: response.status,
+          statusText: response.statusText,
+          ok: response.ok,
+          type: response.type,
+          redirected: response.redirected,
+          responseUrl: (() => { try { const u = new URL(response.url); return u.origin + u.pathname.replace(/\\/s\\/[^/]+\\//, '/s/[скрытый deployment ID]/'); } catch (_) { return 'недоступен'; } })(),
+          contentType: response.headers.get('content-type'),
+          headers: Array.from(response.headers.entries())
+        };
+
+        const rawResponse = await response.text();
+        appDeliveryLog.responseBody = rawResponse.slice(0, 12000) + (rawResponse.length > 12000 ? '\\n[Ответ обрезан после 12000 символов]' : '');
+        if (!response.ok) {
+          const httpError = new Error(`HTTP ${response.status} ${response.statusText}`);
+          httpError.name = 'HTTPError';
+          throw httpError;
         }
-      })
-      .catch((error) => {
+
+        let result;
+        try {
+          result = JSON.parse(rawResponse);
+        } catch (parseError) {
+          parseError.name = 'ResponseJSONParseError';
+          throw parseError;
+        }
+
+        if (result.status !== 'success') {
+          const serverError = new Error(result.error || result.message || 'Сервер вернул status отличный от success');
+          serverError.name = 'ServerResponseError';
+          throw serverError;
+        }
+
+        localStorage.removeItem('appDeliveryUnlockPaid');
+        localStorage.setItem('pendingRequest', JSON.stringify({ token: userToken, params: params.join('\\n') }));
+        pendingRequest = { token: userToken, params: params.join('\\n') };
+        window.location.href = 'generatingImage.html';
+      } catch (error) {
         const storedData = getStoredData();
         storedData.attempts = Math.max(0, (storedData.attempts || 0) - 1);
         setStoredData(storedData);
 
-        // Возвращаем оплату разблокировки «Получить в приложении» при ошибке отправки.
         if (localStorage.getItem('appDeliveryUnlockPaid') === 'true') {
           setCrystals(getCrystals() + 15);
           localStorage.removeItem('appDeliveryUnlockPaid');
           showAlert('15 кристаллов возвращены на баланс из-за ошибки отправки.');
         }
 
+        appDeliveryLog.finishedAt = new Date().toISOString();
+        appDeliveryLog.elapsedMs = Math.round(performance.now() - deliveryStarted);
+        appDeliveryLog.onlineAtFailure = navigator.onLine;
+        appDeliveryLog.error = {
+          name: error?.name || 'UnknownError',
+          message: error?.message || String(error || 'Неизвестная ошибка'),
+          stack: error?.stack || 'Стек не предоставлен браузером',
+          cause: error?.cause ? {
+            name: error.cause.name || '',
+            message: error.cause.message || String(error.cause),
+            stack: error.cause.stack || ''
+          } : null,
+          toString: String(error)
+        };
+
+        let diagnosis = 'Не удалось определить точную причину. Передайте полный журнал разработчику.';
+        if (error?.name === 'TypeError' && !appDeliveryLog.response) {
+          diagnosis = 'Запрос не получил доступный JavaScript-ответ. Возможные причины: CORS, перенаправление Google Apps Script, сбой DNS/TLS или блокировка запроса WebView. HTTP-статус и тело ответа браузер не предоставил.';
+        } else if (error?.name === 'HTTPError') {
+          diagnosis = 'Сервер ответил HTTP-ошибкой. Проверьте статус, заголовки и тело ответа ниже.';
+        } else if (error?.name === 'ResponseJSONParseError') {
+          diagnosis = 'Сервер ответил, но тело ответа не является корректным JSON. Проверьте сырой ответ ниже.';
+        } else if (error?.name === 'ServerResponseError') {
+          diagnosis = 'Сервер получил запрос, но вернул ошибку в JSON. Подробности должны быть в теле ответа ниже.';
+        }
+
         checkAttempts();
         document.getElementById('successMessage').style.display = 'none';
         document.getElementById('errorMessage').style.display = 'block';
-        const errorDetails = [
-          `Тип ошибки: ${error?.name || 'Неизвестно'}`,
-          `Сообщение: ${error?.message || String(error || 'Неизвестная ошибка')}`,
-          error?.cause ? `Причина: ${error.cause.message || String(error.cause)}` : '',
-          `Состояние сети: ${navigator.onLine ? 'подключение есть' : 'устройство не подключено к сети'}`,
-          error?.stack ? `Стек ошибки:\n${error.stack}` : ''
-        ].filter(Boolean).join('\n\n');
-        document.getElementById('errorCode').textContent = errorDetails;
-      });
+        const fullLog = [
+          'ДИАГНОСТИКА: ПОЛУЧИТЬ ФОТО В ПРИЛОЖЕНИИ',
+          `Проблема: ${diagnosis}`,
+          '',
+          'ОШИБКА:',
+          `Тип: ${appDeliveryLog.error.name}`,
+          `Сообщение: ${appDeliveryLog.error.message}`,
+          `Причина: ${appDeliveryLog.error.cause?.message || 'браузер не сообщил'}`,
+          `Стек: ${appDeliveryLog.error.stack}`,
+          '',
+          'ПОЛНЫЙ ЖУРНАЛ ЗАПРОСА:',
+          JSON.stringify(appDeliveryLog, null, 2),
+          '',
+          'Примечание: текст запроса, пользовательский токен и содержимое фотографий в журнал не включены.'
+        ].join('\\n');
+        const errorEl = document.getElementById('errorCode');
+        if (errorEl) errorEl.textContent = fullLog;
+        const copyButton = document.getElementById('copyErrorLogButton');
+        if (copyButton) copyButton.style.display = 'block';
+        console.error('App photo delivery failed:', appDeliveryLog, error);
+      }
+    })();
   }
 }
 function returnToMainMenu() {
