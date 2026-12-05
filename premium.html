@@ -1311,7 +1311,7 @@
       });
     }
 
-    window.onload = function() {
+    window.addEventListener('load', function() {
       const container1 = document.getElementById('purchaseButtonsContainer');
       const container2 = document.getElementById('purchaseButtonsContainer2');
       if (container1) container1.innerHTML = premium_list.map(renderPlanCard).join('');
@@ -1331,7 +1331,7 @@
       document.getElementById('voz').textContent = localStorage.getItem('admin') === 'true'
         ? 'Вы в режиме администратора!'
         : 'Возможности Premium-версии';
-    };
+    });
   </script>
   <script src="script.js"></script>
   <script type="module" src="security.js"></script>
