@@ -748,12 +748,14 @@ function openCrystalAddon(type){if(localStorage.getItem('premium')==='true')retu
 function closeCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal');if(m){m.style.display='none';delete m.dataset.addonType;}}
 function confirmCrystalAddon(){const m=document.getElementById('crystalAddonConfirmModal'),type=m?.dataset.addonType,cost=type==='description'?20:25;if(!type||!spendCrystals(cost)){closeCrystalAddon();showInsufficientCrystalsModal();return;}if(type==='description'){localStorage.setItem('descriptionBonusActive','true');localStorage.setItem('descriptionBonusUsed','true');updateDescriptionLimit();}else{localStorage.setItem('photosBonusActive','true');localStorage.setItem('photosBonusUsed','true');const b=document.getElementById('photosBonusBtn');if(b)b.style.display='none';}closeCrystalAddon();}
 function isDeliveryUnlocked(id){try{return JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]').includes(id);}catch(_){return false;}}
+function updateDeliveryUnlockButton(){const b=document.getElementById('unlockSelectedDeliveryBtn');if(!b)return;const selected=document.querySelector('input[name="messenger"]:checked');const id=selected?.value;const locked=['whatsapp','telegram','app'].includes(id)&&localStorage.getItem('premium')!=='true'&&!isDeliveryUnlocked(id);b.style.display=locked?'block':'none';}
+function unlockSelectedPremiumDelivery(){const selected=document.querySelector('input[name="messenger"]:checked');if(!selected||!['whatsapp','telegram','app'].includes(selected.value)){showAlert('Сначала выберите способ получения результата: WhatsApp, Telegram или приложение.');return;}unlockPremiumDelivery(selected.value);}
 let pendingDeliveryUnlock=null;
-function unlockPremiumDelivery(id){const names={whatsapp:'Отправить по WhatsApp',telegram:'Отправить по Telegram',app:'Получить в приложении'};if(!names[id]||localStorage.getItem('premium')==='true'||isDeliveryUnlocked(id))return;if(getCrystals()<15){showInsufficientCrystalsModal();return;}pendingDeliveryUnlock=id;const m=document.getElementById('deliveryUnlockConfirmModal'),t=document.getElementById('deliveryUnlockConfirmText');if(t)t.textContent=`Хотите потратить 15 кристаллов на разблокировку функции "${names[id]}" ?`;if(m)m.style.display='flex';}
+function unlockPremiumDelivery(id){const names={whatsapp:'Отправить по WhatsApp',telegram:'Отправить по Telegram',app:'Получить в приложении'};if(!names[id]||localStorage.getItem('premium')==='true'||isDeliveryUnlocked(id))return;if(getCrystals()<15){showInsufficientCrystalsModal();return;}pendingDeliveryUnlock=id;const m=document.getElementById('deliveryUnlockConfirmModal'),t=document.getElementById('deliveryUnlockConfirmText');if(t)t.textContent=`Хотите потратить 15 кристаллов на разблокировку функции "${names[id]}"?`;if(m)m.style.display='flex';}
 function closeDeliveryUnlockModal(){const m=document.getElementById('deliveryUnlockConfirmModal');if(m)m.style.display='none';pendingDeliveryUnlock=null;}
-function confirmPremiumDeliveryUnlock(){if(!pendingDeliveryUnlock)return;const id=pendingDeliveryUnlock;if(!spendCrystals(15)){closeDeliveryUnlockModal();showInsufficientCrystalsModal();return;}const a=JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('premiumDeliveryUnlocks',JSON.stringify(a));const r=document.getElementById(id);if(r){r.disabled=false;r.click();}checkBadWords();closeDeliveryUnlockModal();}
+function confirmPremiumDeliveryUnlock(){if(!pendingDeliveryUnlock)return;const id=pendingDeliveryUnlock;if(!spendCrystals(15)){closeDeliveryUnlockModal();showInsufficientCrystalsModal();return;}const a=JSON.parse(localStorage.getItem('premiumDeliveryUnlocks')||'[]');if(!a.includes(id))a.push(id);localStorage.setItem('premiumDeliveryUnlocks',JSON.stringify(a));const r=document.getElementById(id);if(r){r.disabled=false;r.checked=true;}checkBadWords();updateDeliveryUnlockButton();closeDeliveryUnlockModal();}
 function removePremiumOptionsAndRetry(){document.querySelectorAll('select').forEach(s=>{const o=s.options[s.selectedIndex];if(!o||!o.text.includes('Premium'))return;const r=Array.from(s.options).find(x=>!x.disabled&&!x.text.includes('Premium')&&x.value!=='none')||Array.from(s.options).find(x=>!x.text.includes('Premium'));if(r)s.value=r.value;});const m=document.getElementById('validationErrorModal');if(m)m.style.display='none';onGenerateClick();}
-window.openCrystalAddon=openCrystalAddon;window.closeCrystalAddon=closeCrystalAddon;window.confirmCrystalAddon=confirmCrystalAddon;window.unlockPremiumDelivery=unlockPremiumDelivery;window.closeDeliveryUnlockModal=closeDeliveryUnlockModal;window.confirmPremiumDeliveryUnlock=confirmPremiumDeliveryUnlock;window.removePremiumOptionsAndRetry=removePremiumOptionsAndRetry;
+window.openCrystalAddon=openCrystalAddon;window.closeCrystalAddon=closeCrystalAddon;window.confirmCrystalAddon=confirmCrystalAddon;window.unlockPremiumDelivery=unlockPremiumDelivery;window.unlockSelectedPremiumDelivery=unlockSelectedPremiumDelivery;window.closeDeliveryUnlockModal=closeDeliveryUnlockModal;window.confirmPremiumDeliveryUnlock=confirmPremiumDeliveryUnlock;window.removePremiumOptionsAndRetry=removePremiumOptionsAndRetry;
 activateLimitedPremiumLink();
 // --- UI limits & counters ---
 function updateDescriptionLimit() {
@@ -1091,6 +1093,7 @@ document.querySelectorAll('input[name="messenger"]').forEach((radio) => {
     }
     if (continueButton) continueButton.style.display = 'block';
     if (warning) warning.style.display = 'none';
+    updateDeliveryUnlockButton();
     const rg = document.querySelector('.remember-me-group');
     if (rg) rg.style.display = 'block';
   });
@@ -1139,16 +1142,18 @@ if (emailUseOther) {
 }
 
 function handleContinue() {
-  if (document.getElementById('telegram')?.disabled || document.getElementById('whatsapp')?.disabled) {
-    if (document.getElementById('telegram')?.checked || document.getElementById('whatsapp')?.checked) {
-      showAlert('Эти способы отправки доступны только в Premium-версии.');
-      return;
-    }
-  }
   const selectedMessenger = document.querySelector('input[name="messenger"]:checked');
   if (!selectedMessenger) {
     warning.textContent = 'Неверный способ отправки';
     warning.style.display = 'block';
+    return;
+  }
+  if (
+    localStorage.getItem('premium') !== 'true' &&
+    ['whatsapp', 'telegram', 'app'].includes(selectedMessenger.value) &&
+    !isDeliveryUnlocked(selectedMessenger.value)
+  ) {
+    unlockPremiumDelivery(selectedMessenger.value);
     return;
   }
   let contact = '';
@@ -1427,7 +1432,7 @@ function checkPremium() {
     const p22 = document.getElementById('p22');
     if (p22) p22.style.display = 'block';
     const appRadio = document.getElementById('app');
-    if (appRadio) appRadio.disabled = !isDeliveryUnlocked('app');
+    if (appRadio) appRadio.disabled = false;
     if (exclusionsInput) {
       if (!tempOpenedFields.includes('exclusions')) {
         exclusionsInput.disabled = true;
@@ -1456,6 +1461,14 @@ function checkPremium() {
   updateFieldUnlockButtons();
   const photosBonusButton = document.getElementById('photosBonusBtn');
   if (photosBonusButton) photosBonusButton.style.display = (localStorage.getItem('premium') !== 'true' && localStorage.getItem('photosBonusUsed') !== 'true') ? 'block' : 'none';
+  const deliveryIsPremium = localStorage.getItem('premium') === 'true';
+  [['whatsapp','p1'],['telegram','p2'],['app','p22']].forEach(([id,pillId]) => {
+    const radio = document.getElementById(id);
+    const pill = document.getElementById(pillId);
+    if (radio) radio.disabled = false;
+    if (pill) pill.style.display = deliveryIsPremium || isDeliveryUnlocked(id) ? 'none' : 'inline-flex';
+  });
+  updateDeliveryUnlockButton();
 }
 function handleDailyPremium(afterGeneration) {
   const data = getStoredData();
@@ -1521,28 +1534,14 @@ function checkPremiumOptions() {
 }
 function checkBadWords() {
   checkPremium();
-  if (localStorage.getItem('premium') === 'true') {
-    const t = document.getElementById('telegram');
-    const w = document.getElementById('whatsapp');
-    if (t) t.disabled = false;
-    if (w) w.disabled = false;
-    const p1 = document.getElementById('p1');
-    const p2 = document.getElementById('p2');
-    if (p1) p1.style.display = 'none';
-    if (p2) p2.style.display = 'none';
-  } else {
-    const t = document.getElementById('telegram');
-    const w = document.getElementById('whatsapp');
-    if (t) t.disabled = !isDeliveryUnlocked('telegram');
-    if (w) w.disabled = !isDeliveryUnlocked('whatsapp');
-    const p1 = document.getElementById('p1');
-    const p2 = document.getElementById('p2');
-    if (p1) p1.style.display = isDeliveryUnlocked('whatsapp') ? 'none' : 'inline-flex';
-    if (p2) p2.style.display = isDeliveryUnlocked('telegram') ? 'none' : 'inline-flex';
-    const p22 = document.getElementById('p22');
-    if (p22) p22.style.display = isDeliveryUnlocked('app') ? 'none' : 'inline-flex';
-    [['whatsapp','unlockWhatsAppBtn'],['telegram','unlockTelegramBtn'],['app','unlockAppBtn']].forEach(([id,bid])=>{const b=document.getElementById(bid);if(b)b.style.display=isDeliveryUnlocked(id)?'none':'block';});
-  }
+  const isPremium = localStorage.getItem('premium') === 'true';
+  [['whatsapp','p1'],['telegram','p2'],['app','p22']].forEach(([id,pillId]) => {
+    const radio = document.getElementById(id);
+    const pill = document.getElementById(pillId);
+    if (radio) radio.disabled = false;
+    if (pill) pill.style.display = isPremium || isDeliveryUnlocked(id) ? 'none' : 'inline-flex';
+  });
+  updateDeliveryUnlockButton();
   const descValue = (descriptionInput.value || '').toLowerCase();
   const textValue = (textInput.value || '').toLowerCase();
   const hasBadInDesc = badWords.some((word) => descValue.includes(word));
