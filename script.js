@@ -140,7 +140,7 @@ window.addEventListener('load', () => {
     const weekKey=monday.toISOString().slice(0,10);
     if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekClaimed=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;state.weekRewards={};}
     state.weekVisitDays=Array.isArray(state.weekVisitDays)?state.weekVisitDays:[];
-    const today=now.toISOString().slice(0,10); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);
+    const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);if(state.dailyKey!==today){state.dailyKey=today;state.dailyDone=[];state.dailyClaimed=[];state.dailyPhotoCount=0;state.dailyAdCount=0;state.dailyVisitCount=0;state.dailyRewards={}}state.dailyVisitCount=1;
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
     if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit'))state.weekDone.push('weekly_visit');
     localStorage.setItem(key,JSON.stringify(state));
@@ -155,7 +155,7 @@ window.addEventListener('load', () => {
         if (current > previous) {
           const added = current - previous;
           previous = current;
-          for (let i=0;i<added;i++) crnWeeklyTaskProgress('weekly_gen','weekPhotoCount',2,20);
+          for (let i=0;i<added;i++) { crnWeeklyTaskProgress('weekly_gen','weekPhotoCount',2,20); try { const key='crnPhotoAITasksV1',st=JSON.parse(localStorage.getItem(key)||'{}'),d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(st.dailyKey!==k){st.dailyKey=k;st.dailyDone=[];st.dailyClaimed=[];st.dailyPhotoCount=0;st.dailyAdCount=0;st.dailyVisitCount=0;st.dailyRewards={}}st.dailyPhotoCount=Number(st.dailyPhotoCount||0)+1;localStorage.setItem(key,JSON.stringify(st));}catch(e){} }
           try {
             const key = 'crnPhotoAITasksV1';
             const state = JSON.parse(localStorage.getItem(key) || '{}');
@@ -2457,10 +2457,10 @@ function updateFieldUnlockButtons() {
     const button = document.getElementById(id);
     if (!button) return;
     const price = promoActive
-      ? '<span style="text-decoration:line-through;opacity:.65;font-size:.85em;margin-right:5px">50</span><strong>40</strong> <span style="color:#fbbf24;font-size:11px">−20%</span>'
+      ? '<span style="text-decoration:line-through;opacity:.65;font-size:.85em;margin-right:5px">50</span><strong>20</strong> <span style="color:#fbbf24;font-size:11px">−60%</span>'
       : '50';
     button.innerHTML = '<span>Открыть за ' + price + '<i class="fa-solid fa-gem" style="margin-left:4px"></i></span>';
-    button.title = promoActive ? 'Скидка 20%: вместо 50 кристаллов — 40.' : 'Открыть поле за 50 кристаллов.';
+    button.title = promoActive ? 'Скидка 60%: вместо 50 кристаллов — 20.' : 'Открыть поле за 50 кристаллов.';
   });
   const isPremium = localStorage.getItem('premium') === 'true';
   const exclusionsBtn = document.getElementById('exclusionsUnlockBtn');
@@ -2507,7 +2507,7 @@ function restoreTempOpenedFields() {
 }
 
 function unlockFieldWithCrystals(fieldId, cost) {
-  if (Date.now() < new Date('2027-01-01T00:00:00').getTime()) cost = Math.max(1, Math.ceil(cost * 0.8));
+  if (Date.now() < new Date('2027-01-01T00:00:00').getTime()) cost = Math.max(1, Math.ceil(cost * 0.4));
   const currentCrystals = getCrystals();
   if (currentCrystals >= cost) {
     // Show confirmation modal
