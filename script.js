@@ -119,6 +119,31 @@ function setupStoryModalObserver() {
 
 // Initialize page handlers on load
 window.addEventListener('load', () => {
+  try {
+    const output = document.getElementById('generatedImagesContainer');
+    if (output) {
+      let previous = output.querySelectorAll('img').length;
+      new MutationObserver(() => {
+        const current = output.querySelectorAll('img').length;
+        if (current > previous) {
+          previous = current;
+          try {
+            const key = 'crnPhotoAITasksV1';
+            const state = JSON.parse(localStorage.getItem(key) || '{}');
+            if (Date.now() < new Date('2027-01-04T00:00:00').getTime() && Number(state.newyearGenerations || 0) < 3) {
+              state.newyearGenerations = Number(state.newyearGenerations || 0) + 1;
+              if (state.newyearGenerations === 3 && !state.newyearGenerationRewarded) {
+                state.newyearGenerationRewarded = true;
+                localStorage.setItem('userCrystals', String(Number(localStorage.getItem('userCrystals') || 0) + 25));
+              }
+              localStorage.setItem(key, JSON.stringify(state));
+            }
+          } catch (e) { console.warn(e); }
+        }
+      }).observe(output, { childList: true, subtree: true });
+    }
+  } catch (e) { console.warn(e); }
+
   try { setupPageBackButtonHandlers(); } catch (e) { console.warn(e); }
   try { setupStoryModalObserver(); } catch (e) { console.warn(e); }
   try { initializeCrystals(); } catch (e) { console.warn(e); }
@@ -2443,6 +2468,7 @@ function restoreTempOpenedFields() {
 }
 
 function unlockFieldWithCrystals(fieldId, cost) {
+  if (Date.now() < new Date('2027-01-01T00:00:00').getTime()) cost = Math.max(1, Math.ceil(cost * 0.9));
   const currentCrystals = getCrystals();
   if (currentCrystals >= cost) {
     // Show confirmation modal
