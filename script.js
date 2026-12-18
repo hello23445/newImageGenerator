@@ -122,8 +122,9 @@ function crnWeeklyTaskProgress(taskId, progressKey, target, reward) {
   try {
     const key='crnPhotoAITasksV1', state=JSON.parse(localStorage.getItem(key)||'{}');
     const now=new Date(), monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((now.getDay()+6)%7));
-    const weekKey=monday.toISOString().slice(0,10);
+    const weekKey=monday.toISOString().slice(0,10), day=now.getDay();
     if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;}
+    if(day!==5&&day!==6&&day!==0)return;
     state[progressKey]=Number(state[progressKey]||0)+1;
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
     if(state[progressKey]>=target&&!state.weekDone.includes(taskId)){state.weekDone.push(taskId);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+reward));}
@@ -137,7 +138,7 @@ window.addEventListener('load', () => {
     const weekKey=monday.toISOString().slice(0,10);
     if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;}
     state.weekVisitDays=Array.isArray(state.weekVisitDays)?state.weekVisitDays:[];
-    const today=now.toISOString().slice(0,10); if(!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);
+    const today=now.toISOString().slice(0,10); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
     if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit')){state.weekDone.push('weekly_visit');localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+15));}
     localStorage.setItem(key,JSON.stringify(state));
