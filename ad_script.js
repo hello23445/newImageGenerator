@@ -288,11 +288,17 @@ continueBtn.addEventListener('click', async () => {
             const now = new Date(), day = now.getDay(), monday = new Date(now);
             monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((day+6)%7));
             const weekKey = monday.toISOString().slice(0,10);
-            if (state.weekKey !== weekKey) { state.weekKey = weekKey; state.weekDone = []; state.weekAdCount = 0; }
+            if (state.weekKey !== weekKey) { state.weekKey = weekKey; state.weekDone = []; state.weekAdCount = 0; state.weekPhotoCount = 0; state.weekVisitDays = []; state.weekRewards = { weekly_gen: 5 + Math.floor(Math.random() * 26), weekly_gen5: 15 + Math.floor(Math.random() * 36), weekly_gen10: 30 + Math.floor(Math.random() * 71), weekly_ad: 15 + Math.floor(Math.random() * 36), weekly_ad3: 15 + Math.floor(Math.random() * 36), weekly_ad5: 30 + Math.floor(Math.random() * 71), weekly_visit: 30 + Math.floor(Math.random() * 71) }; }
             state.weekAdCount = Number(state.weekAdCount || 0) + 1;
-            if ((day === 5 || day === 6 || day === 0) && state.weekAdCount >= 1 && !state.weekDone.includes('weekly_ad')) {
-                state.weekDone.push('weekly_ad');
-                current += 30;
+            state.weekDone = Array.isArray(state.weekDone) ? state.weekDone : [];
+            if (day === 5 || day === 6 || day === 0) {
+                const adTasks = [['weekly_ad', 1], ['weekly_ad3', 3], ['weekly_ad5', 5]];
+                adTasks.forEach(([id, limit]) => {
+                    if (state.weekAdCount >= limit && !state.weekDone.includes(id)) {
+                        state.weekDone.push(id);
+                        current += Number((state.weekRewards || {})[id] || 20);
+                    }
+                });
                 localStorage.setItem('userCrystals', current);
             }
             localStorage.setItem(key, JSON.stringify(state));
