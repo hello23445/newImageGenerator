@@ -813,6 +813,7 @@ function renderTasks(){
  weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>{const ready=t[3]>=t[2];if(ready&&!s.weekDone.includes(t[0]))s.weekDone.push(t[0]);return taskRow(t[1]+' · '+Math.min(t[2],t[3])+'/'+t[2],s.weekRewards[t[0]],taskButton(t[0],ready,'weekly'),t[4])}).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';taskSave(s)
 }
 window.claimTaskReward=claimTaskReward;window.openAndCompleteTask=openAndCompleteTask;
+renderTasks();
 
 const crystalPromoActive=Date.now()<new Date('2027-01-01T00:00:00').getTime();
 
