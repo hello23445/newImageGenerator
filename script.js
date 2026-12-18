@@ -128,8 +128,8 @@ function crnWeeklyTaskProgress(taskId, progressKey, target, reward) {
     if(day!==5&&day!==6&&day!==0)return;
     state[progressKey]=Number(state[progressKey]||0)+1;
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
-    const milestones=progressKey==='weekPhotoCount'?[['weekly_gen',2],['weekly_gen5',5],['weekly_gen10',10]]:progressKey==='weekAdCount'?[['weekly_ad',1],['weekly_ad3',3],['weekly_ad5',5]]:[[taskId,target]];
-    for(const [id,limit] of milestones){if(Number(state[progressKey])>=limit&&!state.weekDone.includes(id)){state.weekDone.push(id);const payout=Number(state.weekRewards?.[id]||reward);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+payout));}}
+    const milestones=progressKey==='weekPhotoCount'?[['weekly_gen',2],['weekly_gen5',5],['weekly_gen10',10],['weekly_gen15',15]]:progressKey==='weekAdCount'?[['weekly_ad',1],['weekly_ad3',3],['weekly_ad5',5],['weekly_ad10',10]]:[[taskId,target]];
+    for(const [id,limit] of milestones){if(Number(state[progressKey])>=limit&&!state.weekDone.includes(id))state.weekDone.push(id);}
     localStorage.setItem(key,JSON.stringify(state));
   } catch(e){console.warn(e);}
 }
@@ -138,11 +138,11 @@ window.addEventListener('load', () => {
     const key='crnPhotoAITasksV1', state=JSON.parse(localStorage.getItem(key)||'{}');
     const now=new Date(), monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((now.getDay()+6)%7));
     const weekKey=monday.toISOString().slice(0,10);
-    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;}
+    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekClaimed=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;state.weekRewards={};}
     state.weekVisitDays=Array.isArray(state.weekVisitDays)?state.weekVisitDays:[];
     const today=now.toISOString().slice(0,10); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
-    if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit')){state.weekDone.push('weekly_visit');localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+Number(state.weekRewards?.weekly_visit||30)));}
+    if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit'))state.weekDone.push('weekly_visit');
     localStorage.setItem(key,JSON.stringify(state));
   } catch(e){console.warn(e);}
 
@@ -161,12 +161,10 @@ window.addEventListener('load', () => {
             const state = JSON.parse(localStorage.getItem(key) || '{}');
             if (Date.now() < new Date('2027-01-04T00:00:00').getTime()) {
               state.newyearGenerations = Number(state.newyearGenerations || 0) + 1;
-              let bonus = 0;
-              if (state.newyearGenerations >= 3 && !state.newyearGenerationRewarded) { state.newyearGenerationRewarded = true; bonus += 25; }
-              if (state.newyearGenerations >= 5 && !state.newyearGeneration5Rewarded) { state.newyearGeneration5Rewarded = true; bonus += 25; }
-              if (state.newyearGenerations >= 10 && !state.newyearGeneration10Rewarded) { state.newyearGeneration10Rewarded = true; bonus += 50; }
-              if (bonus) localStorage.setItem('userCrystals', String(Number(localStorage.getItem('userCrystals') || 0) + bonus));
-              localStorage.setItem(key, JSON.stringify(state));
+              state.pendingRewards=state.pendingRewards||{};
+               const goals=[['newyearGenerationRewarded','newyear_gen3',3,25],['newyearGeneration5Rewarded','newyear_gen5',5,25],['newyearGeneration10Rewarded','newyear_gen10',10,50],['newyearGeneration15Rewarded','newyear_gen15',15,75],['newyearGeneration20Rewarded','newyear_gen20',20,100]];
+               goals.forEach(([flag,id,target,reward])=>{if(state.newyearGenerations>=target&&!state[flag]){state[flag]=true;state.pendingRewards[id]=reward;}});
+               localStorage.setItem(key, JSON.stringify(state));
             }
           } catch (e) { console.warn(e); }
         }
