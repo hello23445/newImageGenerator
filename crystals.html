@@ -730,7 +730,7 @@ function closeMessageModal() { document.getElementById('messageModalOverlay').cl
       <div style="text-align:center;font-size:19px;font-weight:900;margin:8px 0;color:#fff">Скидки к Новому году</div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center">
         <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">−30%</b><div style="font-size:12px">на покупку кристаллов</div></div>
-        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">−20%</b><div style="font-size:12px">на открытие дополнительных полей</div></div>
+        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">−60%</b><div style="font-size:12px">на открытие дополнительных полей</div></div>
         <div style="grid-column:1/-1;padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">+40 💎</b><div style="font-size:12px">за просмотр рекламы вместо 25</div></div>
       </div><div style="font-size:11px;color:#cbd5e1;text-align:center;margin-top:8px">Акция действует до 01.01.2027.</div>
     </section>
@@ -755,26 +755,26 @@ if (!localStorage.getItem('userCrystals')) {
 updateCrystalCounter();
 
 const products = [
-    { crystals: 10, price: 4, buttonText: "5🌟", type: 'just' },
-    { crystals: 25, price: 8, buttonText: "10🌟", type: 'popular' },
-    { crystals: 50, price: 14, buttonText: "18🌟", type: 'just' },
-    { crystals: 80, price: 20, buttonText: "25🌟", type: 'just' },
-    { crystals: 120, price: 28, buttonText: "35🌟", type: 'cheaper' },
-    { crystals: 200, price: 44, buttonText: "55🌟", type: 'just' },
-    { crystals: 350, price: 68, buttonText: "85🌟", type: 'popular' },
-    { crystals: 500, price: 96, buttonText: "120🌟", type: 'just' },
-    { crystals: 800, price: 144, buttonText: "180🌟", type: 'just' },
-    { crystals: 1200, price: 200, buttonText: "250🌟(Выгодно)", type: 'cheaper' },
-    { crystals: 1800, price: 280, buttonText: "350🌟", type: 'cheaper' },
-    { crystals: 2500, price: 376, buttonText: "470🌟", type: 'just' },
-    { crystals: 3500, price: 496, buttonText: "620🌟", type: 'just' },
-    { crystals: 5000, price: 680, buttonText: "850🌟", type: 'just' },
-    { crystals: 7500, price: 960, buttonText: "1 200🌟", type: 'popular' },
-    { crystals: 10000, price: 1200, buttonText: "1 500🌟", type: 'just' },
-    { crystals: 50000, price: 6000, buttonText: "7 500🌟", type: 'just' },
-    { crystals: 100000, price: 10400, buttonText: "13 000🌟", type: 'VIP' },
-    { crystals: 500000, price: 52000, buttonText: "65 000🌟", type: 'VIP' },
-    { crystals: 1000000, price: 72000, buttonText: "90 000🌟", type: 'VIP' }
+    { crystals: 10, price: 5, buttonText: "5🌟", type: 'just' },
+    { crystals: 25, price: 10, buttonText: "10🌟", type: 'popular' },
+    { crystals: 50, price: 18, buttonText: "18🌟", type: 'just' },
+    { crystals: 80, price: 25, buttonText: "25🌟", type: 'just' },
+    { crystals: 120, price: 35, buttonText: "35🌟", type: 'cheaper' },
+    { crystals: 200, price: 55, buttonText: "55🌟", type: 'just' },
+    { crystals: 350, price: 85, buttonText: "85🌟", type: 'popular' },
+    { crystals: 500, price: 120, buttonText: "120🌟", type: 'just' },
+    { crystals: 800, price: 180, buttonText: "180🌟", type: 'just' },
+    { crystals: 1200, price: 250, buttonText: "250🌟(Выгодно)", type: 'cheaper' },
+    { crystals: 1800, price: 350, buttonText: "350🌟", type: 'cheaper' },
+    { crystals: 2500, price: 470, buttonText: "470🌟", type: 'just' },
+    { crystals: 3500, price: 620, buttonText: "620🌟", type: 'just' },
+    { crystals: 5000, price: 850, buttonText: "850🌟", type: 'just' },
+    { crystals: 7500, price: 1200, buttonText: "1 200🌟", type: 'popular' },
+    { crystals: 10000, price: 1500, buttonText: "1 500🌟", type: 'just' },
+    { crystals: 50000, price: 7500, buttonText: "7 500🌟", type: 'just' },
+    { crystals: 100000, price: 13000, buttonText: "13 000🌟", type: 'VIP' },
+    { crystals: 500000, price: 65000, buttonText: "65 000🌟", type: 'VIP' },
+    { crystals: 1000000, price: 90000, buttonText: "90 000🌟", type: 'VIP' }
 ];
 
 const shop = document.getElementById('shop');
