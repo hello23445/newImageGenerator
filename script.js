@@ -123,12 +123,13 @@ function crnWeeklyTaskProgress(taskId, progressKey, target, reward) {
     const key='crnPhotoAITasksV1', state=JSON.parse(localStorage.getItem(key)||'{}');
     const now=new Date(), monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((now.getDay()+6)%7));
     const weekKey=monday.toISOString().slice(0,10), day=now.getDay();
-    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;state.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_ad:15+Math.floor(Math.random()*36),weekly_visit:30+Math.floor(Math.random()*71)};}
-    if(!state.weekRewards)state.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_ad:15+Math.floor(Math.random()*36),weekly_visit:30+Math.floor(Math.random()*71)};
+    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;state.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_gen5:15+Math.floor(Math.random()*36),weekly_gen10:30+Math.floor(Math.random()*71),weekly_ad:15+Math.floor(Math.random()*36),weekly_ad3:15+Math.floor(Math.random()*36),weekly_ad5:30+Math.floor(Math.random()*71),weekly_visit:30+Math.floor(Math.random()*71)};}
+    if(!state.weekRewards)state.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_gen5:15+Math.floor(Math.random()*36),weekly_gen10:30+Math.floor(Math.random()*71),weekly_ad:15+Math.floor(Math.random()*36),weekly_ad3:15+Math.floor(Math.random()*36),weekly_ad5:30+Math.floor(Math.random()*71),weekly_visit:30+Math.floor(Math.random()*71)};
     if(day!==5&&day!==6&&day!==0)return;
     state[progressKey]=Number(state[progressKey]||0)+1;
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
-    if(state[progressKey]>=target&&!state.weekDone.includes(taskId)){state.weekDone.push(taskId);const payout=Number(state.weekRewards?.[taskId]||reward);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+payout));}
+    const milestones=progressKey==='weekPhotoCount'?[['weekly_gen',2],['weekly_gen5',5],['weekly_gen10',10]]:progressKey==='weekAdCount'?[['weekly_ad',1],['weekly_ad3',3],['weekly_ad5',5]]:[[taskId,target]];
+    for(const [id,limit] of milestones){if(Number(state[progressKey])>=limit&&!state.weekDone.includes(id)){state.weekDone.push(id);const payout=Number(state.weekRewards?.[id]||reward);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+payout));}}
     localStorage.setItem(key,JSON.stringify(state));
   } catch(e){console.warn(e);}
 }
@@ -158,12 +159,13 @@ window.addEventListener('load', () => {
           try {
             const key = 'crnPhotoAITasksV1';
             const state = JSON.parse(localStorage.getItem(key) || '{}');
-            if (Date.now() < new Date('2027-01-04T00:00:00').getTime() && Number(state.newyearGenerations || 0) < 3) {
+            if (Date.now() < new Date('2027-01-04T00:00:00').getTime()) {
               state.newyearGenerations = Number(state.newyearGenerations || 0) + 1;
-              if (state.newyearGenerations === 3 && !state.newyearGenerationRewarded) {
-                state.newyearGenerationRewarded = true;
-                localStorage.setItem('userCrystals', String(Number(localStorage.getItem('userCrystals') || 0) + 25));
-              }
+              let bonus = 0;
+              if (state.newyearGenerations >= 3 && !state.newyearGenerationRewarded) { state.newyearGenerationRewarded = true; bonus += 25; }
+              if (state.newyearGenerations >= 5 && !state.newyearGeneration5Rewarded) { state.newyearGeneration5Rewarded = true; bonus += 25; }
+              if (state.newyearGenerations >= 10 && !state.newyearGeneration10Rewarded) { state.newyearGeneration10Rewarded = true; bonus += 50; }
+              if (bonus) localStorage.setItem('userCrystals', String(Number(localStorage.getItem('userCrystals') || 0) + bonus));
               localStorage.setItem(key, JSON.stringify(state));
             }
           } catch (e) { console.warn(e); }
