@@ -280,8 +280,22 @@ continueBtn.addEventListener('click', async () => {
     let attempts = 3; // Можно оставить логику с длительностью, если нужно
     if (localStorage.getItem('fromCrystals') === 'true'){
         let current = Number(localStorage.getItem('userCrystals')) || 0;
-        current += 25;
+        current += 40;
         localStorage.setItem('userCrystals', current);
+        try {
+            const key = 'crnPhotoAITasksV1';
+            const state = JSON.parse(localStorage.getItem(key) || '{}');
+            const now = new Date(), day = now.getDay(), monday = new Date(now);
+            monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((day+6)%7));
+            const weekKey = monday.toISOString().slice(0,10);
+            if (state.weekKey !== weekKey) { state.weekKey = weekKey; state.weekDone = []; state.weekAdCount = 0; }
+            state.weekAdCount = Number(state.weekAdCount || 0) + 1;
+            if (state.weekAdCount >= 1 && !state.weekDone.includes('weekly_ad')) {
+                state.weekDone.push('weekly_ad');
+                current += 0;
+            }
+            localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) { console.warn(e); }
     }
     else{
         localStorage.setItem('attemptsFromAd', attempts);
