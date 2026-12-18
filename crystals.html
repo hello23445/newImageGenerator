@@ -803,8 +803,8 @@ function renderTasks(){
  season.innerHTML=html;
  const now=new Date(),day=now.getDay(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((day+6)%7));const key=monday.toISOString().slice(0,10);
  if(s.weekKey!==key){s.weekKey=key;s.weekDone=[];taskSave(s)}
- const defs=[['weekly_gen','Сгенерировать 2 фото',20],['weekly_ad','Посмотреть рекламу 1 раз',30],['weekly_visit','Открыть приложение 3 дня',15]];
- weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>taskRow(t[1],t[2],(s.weekDone||[]).includes(t[0]),'<span style="font-size:11px;color:#94a3b8">'+((s.weekDone||[]).includes(t[0])?'Выполнено':'Задание доступно')+'</span>')).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';
+ const defs=[['weekly_gen','Сгенерировать 2 фото',20,Math.min(2,Number(s.weekPhotoCount||0))+'/2'],['weekly_ad','Посмотреть рекламу 1 раз',30,Math.min(1,Number(s.weekAdCount||0))+'/1'],['weekly_visit','Открыть приложение 3 дня',15,Math.min(3,(s.weekVisitDays||[]).length)+'/3']];
+ weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>taskRow(t[1]+' · '+t[3],t[2],(s.weekDone||[]).includes(t[0]),'<span style="font-size:11px;color:#94a3b8">'+((s.weekDone||[]).includes(t[0])?'Выполнено':'В процессе')+'</span>')).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';
 }
 renderTasks();
 const crystalPromoActive=Date.now()<new Date('2027-01-01T00:00:00').getTime();
