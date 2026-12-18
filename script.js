@@ -118,7 +118,31 @@ function setupStoryModalObserver() {
 }
 
 // Initialize page handlers on load
+function crnWeeklyTaskProgress(taskId, progressKey, target, reward) {
+  try {
+    const key='crnPhotoAITasksV1', state=JSON.parse(localStorage.getItem(key)||'{}');
+    const now=new Date(), monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((now.getDay()+6)%7));
+    const weekKey=monday.toISOString().slice(0,10);
+    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;}
+    state[progressKey]=Number(state[progressKey]||0)+1;
+    state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
+    if(state[progressKey]>=target&&!state.weekDone.includes(taskId)){state.weekDone.push(taskId);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+reward));}
+    localStorage.setItem(key,JSON.stringify(state));
+  } catch(e){console.warn(e);}
+}
 window.addEventListener('load', () => {
+  try {
+    const key='crnPhotoAITasksV1', state=JSON.parse(localStorage.getItem(key)||'{}');
+    const now=new Date(), monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((now.getDay()+6)%7));
+    const weekKey=monday.toISOString().slice(0,10);
+    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;}
+    state.weekVisitDays=Array.isArray(state.weekVisitDays)?state.weekVisitDays:[];
+    const today=now.toISOString().slice(0,10); if(!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);
+    state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
+    if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit')){state.weekDone.push('weekly_visit');localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+15));}
+    localStorage.setItem(key,JSON.stringify(state));
+  } catch(e){console.warn(e);}
+
   try {
     const output = document.getElementById('generatedImagesContainer');
     if (output) {
@@ -126,7 +150,9 @@ window.addEventListener('load', () => {
       new MutationObserver(() => {
         const current = output.querySelectorAll('img').length;
         if (current > previous) {
+          const added = current - previous;
           previous = current;
+          for (let i=0;i<added;i++) crnWeeklyTaskProgress('weekly_gen','weekPhotoCount',2,20);
           try {
             const key = 'crnPhotoAITasksV1';
             const state = JSON.parse(localStorage.getItem(key) || '{}');
