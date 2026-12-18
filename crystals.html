@@ -874,7 +874,7 @@ function generateCards() {
                     <div class="price">кристаллов</div>
                 </div>
             </div>
-            <div class="price-tag" style="flex-shrink:0;flex-direction:column;align-items:flex-end;gap:1px">${crystalPromoActive?'<span style="font-size:10px;color:#94a3b8;text-decoration:line-through;font-weight:600">'+formatNumber(Math.round(item.price/0.8))+' 🌟</span>':''}<span style="font-size:12px;color:#fff">${formatNumber(item.price)} <span style="color:#fbbf24;font-size:11px">🌟</span></span></div>
+            <div class="price-tag" style="flex-shrink:0;flex-direction:column;align-items:flex-end;gap:1px">${crystalPromoActive?'<span style="font-size:10px;color:#94a3b8;text-decoration:line-through;font-weight:600">'+formatNumber(Math.round(item.price/0.7))+' 🌟</span>':''}<span style="font-size:12px;color:#fff">${formatNumber(item.price)} <span style="color:#fbbf24;font-size:11px">🌟</span></span></div>
         `;
         shop.appendChild(div);
     });
