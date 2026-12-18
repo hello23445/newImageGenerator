@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
-<title>Покупка кристаллов</title>
+<title>Кристаллы</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -698,7 +698,7 @@ function closeMessageModal() { document.getElementById('messageModalOverlay').cl
 <div class="modal-overlay" id="adModalOverlay">
     <div class="modal-content">
         <i class="fa-solid fa-gem modal-icon"></i>
-        <div class="modal-title">Хотите получить +25 кристаллов за просмотр рекламы?</div>
+        <div class="modal-title">Хотите получить +40 кристаллов за просмотр рекламы?</div>
         <div class="modal-buttons">
             <button class="modal-btn btn-yes" onclick="proceedToAd()">Да</button>
             <button class="modal-btn btn-no" onclick="closeAdModal()">Нет</button>
@@ -721,14 +721,29 @@ function closeMessageModal() { document.getElementById('messageModalOverlay').cl
         </a>
         <a onclick="showAdModal()" class="ad-center" style="cursor:pointer;">
             <i class="fa-solid fa-circle-play"></i>
-            Получить +25 кристаллов
+            Получить +40 кристаллов
         </a>
     </div>
 
     <div style="text-align: center; margin: 28px 0 20px 0;">
-        <h1 style="font-size: 26px; font-weight: 850; color: #ffffff; letter-spacing: -0.5px; margin-bottom: 6px;">Покупка кристаллов</h1>
+        <h1 style="font-size: 26px; font-weight: 850; color: #ffffff; letter-spacing: -0.5px; margin-bottom: 6px;">Кристаллы</h1>
     </div>
 
+    <section id="newYearPromo" style="max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid rgba(250,204,21,.35);border-radius:18px;background:linear-gradient(135deg,rgba(120,53,15,.28),rgba(30,41,59,.82))">
+      <div style="font-size:12px;font-weight:900;letter-spacing:.08em;color:#fbbf24;text-align:center">🎄 НОВОГОДНЯЯ АКЦИЯ · ДО 01.01.2027</div>
+      <div style="text-align:center;font-size:19px;font-weight:900;margin:8px 0;color:#fff">Скидки к Новому году</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center">
+        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">−20%</b><div style="font-size:12px">на покупку кристаллов</div></div>
+        <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">−10%</b><div style="font-size:12px">на открытие дополнительных полей</div></div>
+        <div style="grid-column:1/-1;padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">+40 💎</b><div style="font-size:12px">за просмотр рекламы вместо 25</div></div>
+      </div><div style="font-size:11px;color:#cbd5e1;text-align:center;margin-top:8px">Акция действует до 01.01.2027.</div>
+    </section>
+    <section id="seasonalTasks" style="max-width:760px;margin:0 auto 20px;padding:16px;border:1px solid rgba(56,189,248,.24);border-radius:18px;background:rgba(13,22,41,.78)">
+      <h2 style="font-size:18px;margin-bottom:5px">🎁 Новогодние задания</h2><p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Выполните задания до 03.01.2027 включительно.</p>
+      <div id="seasonalTaskList" style="display:grid;gap:9px"></div>
+      <h3 style="font-size:16px;margin:18px 0 5px">📅 Еженедельные задания</h3><p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Появляются в пятницу и доступны до конца воскресенья. В понедельник прогресс сбрасывается.</p>
+      <div id="weeklyTaskList" style="display:grid;gap:9px"></div>
+    </section>
     <div class="grid" id="shop"></div>
 </div>
 
@@ -740,26 +755,26 @@ if (!localStorage.getItem('userCrystals')) {
 updateCrystalCounter();
 
 const products = [
-    { crystals: 10, price: 5, buttonText: "5🌟", type: 'just' },
-    { crystals: 25, price: 10, buttonText: "10🌟", type: 'popular' },
-    { crystals: 50, price: 18, buttonText: "18🌟", type: 'just' },
-    { crystals: 80, price: 25, buttonText: "25🌟", type: 'just' },
-    { crystals: 120, price: 35, buttonText: "35🌟", type: 'cheaper' },
-    { crystals: 200, price: 55, buttonText: "55🌟", type: 'just' },
-    { crystals: 350, price: 85, buttonText: "85🌟", type: 'popular' },
-    { crystals: 500, price: 120, buttonText: "120🌟", type: 'just' },
-    { crystals: 800, price: 180, buttonText: "180🌟", type: 'just' },
-    { crystals: 1200, price: 250, buttonText: "250🌟(Выгодно)", type: 'cheaper' },
-    { crystals: 1800, price: 350, buttonText: "350🌟", type: 'cheaper' },
-    { crystals: 2500, price: 470, buttonText: "470🌟", type: 'just' },
-    { crystals: 3500, price: 620, buttonText: "620🌟", type: 'just' },
-    { crystals: 5000, price: 850, buttonText: "850🌟", type: 'just' },
-    { crystals: 7500, price: 1200, buttonText: "1 200🌟", type: 'popular' },
-    { crystals: 10000, price: 1500, buttonText: "1 500🌟", type: 'just' },
-    { crystals: 50000, price: 7500, buttonText: "7 500🌟", type: 'just' },
-    { crystals: 100000, price: 13000, buttonText: "13 000🌟", type: 'VIP' },
-    { crystals: 500000, price: 65000, buttonText: "65 000🌟", type: 'VIP' },
-    { crystals: 1000000, price: 90000, buttonText: "90 000🌟", type: 'VIP' }
+    { crystals: 10, price: 4, buttonText: "5🌟", type: 'just' },
+    { crystals: 25, price: 8, buttonText: "10🌟", type: 'popular' },
+    { crystals: 50, price: 14, buttonText: "18🌟", type: 'just' },
+    { crystals: 80, price: 20, buttonText: "25🌟", type: 'just' },
+    { crystals: 120, price: 28, buttonText: "35🌟", type: 'cheaper' },
+    { crystals: 200, price: 44, buttonText: "55🌟", type: 'just' },
+    { crystals: 350, price: 68, buttonText: "85🌟", type: 'popular' },
+    { crystals: 500, price: 96, buttonText: "120🌟", type: 'just' },
+    { crystals: 800, price: 144, buttonText: "180🌟", type: 'just' },
+    { crystals: 1200, price: 200, buttonText: "250🌟(Выгодно)", type: 'cheaper' },
+    { crystals: 1800, price: 280, buttonText: "350🌟", type: 'cheaper' },
+    { crystals: 2500, price: 376, buttonText: "470🌟", type: 'just' },
+    { crystals: 3500, price: 496, buttonText: "620🌟", type: 'just' },
+    { crystals: 5000, price: 680, buttonText: "850🌟", type: 'just' },
+    { crystals: 7500, price: 960, buttonText: "1 200🌟", type: 'popular' },
+    { crystals: 10000, price: 1200, buttonText: "1 500🌟", type: 'just' },
+    { crystals: 50000, price: 6000, buttonText: "7 500🌟", type: 'just' },
+    { crystals: 100000, price: 10400, buttonText: "13 000🌟", type: 'VIP' },
+    { crystals: 500000, price: 52000, buttonText: "65 000🌟", type: 'VIP' },
+    { crystals: 1000000, price: 72000, buttonText: "90 000🌟", type: 'VIP' }
 ];
 
 const shop = document.getElementById('shop');
@@ -769,6 +784,29 @@ function formatNumber(num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
+const TASK_KEY='crnPhotoAITasksV1';
+const LINK_TASKS=[
+{id:'subscribe_news',title:'Подписаться на канал новостей',reward:15,url:'https://t.me/NickNaymes2Bot',action:'Подписаться'},
+{id:'launch_buyad',title:'Запустить @buyAdss_bot',reward:15,url:'https://t.me/buyAdss_bot',action:'Запустить'},
+{id:'launch_mockup',title:'Запустить @NickNaymesBot',reward:15,url:'https://t.me/NickNaymesBot',action:'Запустить'}];
+function taskState(){try{return JSON.parse(localStorage.getItem(TASK_KEY)||'{}')}catch(e){return {}}}
+function taskSave(s){localStorage.setItem(TASK_KEY,JSON.stringify(s))}
+function taskReward(n){localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+n));updateCrystalCounter()}
+function taskRow(title,reward,done,action){return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid rgba(148,163,184,.18);border-radius:13px;background:rgba(255,255,255,.045)"><div><div style="font-weight:750;font-size:13px">'+title+'</div><div style="font-size:12px;color:#fbbf24;margin-top:4px">+'+reward+' 💎</div></div>'+action+'</div>'}
+function completeLinkTask(id){const t=LINK_TASKS.find(x=>x.id===id);if(!t)return;const s=taskState();if(s[id])return;s[id]=true;taskSave(s);taskReward(t.reward);renderTasks()}
+function openAndCompleteTask(id){const t=LINK_TASKS.find(x=>x.id===id);if(!t)return;window.open(t.url,'_blank');completeLinkTask(id)}
+function renderTasks(){
+ const s=taskState(),season=document.getElementById('seasonalTaskList'),weekly=document.getElementById('weeklyTaskList');if(!season||!weekly)return;
+ document.getElementById('seasonalTasks').style.display=Date.now()<new Date('2027-01-04T00:00:00').getTime()?'block':'none';
+ let html=taskRow('Сгенерировать фото · '+Math.min(3,Number(s.newyearGenerations||0))+'/3',25,!!s.newyearGenerationRewarded,'<span style="font-size:11px;color:#94a3b8">Прогресс генераций</span>');
+ LINK_TASKS.forEach(t=>html+=taskRow(t.title,t.reward,!!s[t.id],s[t.id]?'<b style="color:#34d399">Выполнено</b>':'<button onclick="openAndCompleteTask(\''+t.id+'\')" style="border:0;border-radius:10px;padding:9px 11px;background:#2563eb;color:white;font-weight:800">'+t.action+'</button>'));
+ season.innerHTML=html;
+ const now=new Date(),day=now.getDay(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((day+6)%7));const key=monday.toISOString().slice(0,10);
+ if(s.weekKey!==key){s.weekKey=key;s.weekDone=[];taskSave(s)}
+ const defs=[['weekly_gen','Сгенерировать 2 фото',20],['weekly_ad','Посмотреть рекламу 1 раз',30],['weekly_visit','Открыть приложение 3 дня',15]];
+ weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>taskRow(t[1],t[2],(s.weekDone||[]).includes(t[0]),'<span style="font-size:11px;color:#94a3b8">'+((s.weekDone||[]).includes(t[0])?'Выполнено':'Задание доступно')+'</span>')).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';
+}
+renderTasks();
 function generateCards() {
     shop.innerHTML = '';
     
