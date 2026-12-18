@@ -1446,6 +1446,7 @@ function proceedAfterUnlock() {
   proceedToSend(selectedMessengerValue, contactValue);
 }
 function goBack() {
+  window.__taskGenerationCountedForModal = false;
   resultModal.style.display = 'none';
   mainContainer.style.display = 'grid';
   const mb = document.getElementById('menuButton');
@@ -1459,6 +1460,7 @@ function goToMainMenu() {
   BackButtonManager.popHandler();
 }
 function proceedToSend(messenger, contact) {
+  window.__taskGenerationCountedForModal = false;
   const AI_selected = document.getElementById('selector').value;
   const autoTextStyleText = autoTextStyle && autoTextStyle.checked ? 'Автоматический выбор стиля текста включено.' : 'Автоматический выбор стиля текста выключено.';
   const autoTextPositionCheckbox = document.getElementById('autoTextPosition');
