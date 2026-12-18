@@ -615,86 +615,6 @@
             window.location.href = 'index.html'; // или главная страница
         }
 
-        // Учитываем генерацию только после получения готового изображения.
-        // Токен запроса защищает счётчики от повторного опроса статуса каждые 30 секунд.
-        function recordSuccessfulGeneration() {
-            if (!pendingRequest || !pendingRequest.token) return;
-            const key = 'crnPhotoAITasksV1';
-            let state = {};
-            try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
-            const token = String(pendingRequest.token);
-            const counted = Array.isArray(state.countedGenerationTokens) ? state.countedGenerationTokens : [];
-            if (counted.includes(token)) return;
-
-            counted.push(token);
-            state.countedGenerationTokens = counted.slice(-300);
-
-            const now = new Date();
-            const dayKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-
-            if (state.dailyKey !== dayKey) {
-                state.dailyKey = dayKey;
-                state.dailyDone = [];
-                state.dailyClaimed = [];
-                state.dailyPhotoCount = 0;
-                state.dailyAdCount = 0;
-                state.dailyVisitCount = 0;
-                state.dailyRewards = {};
-            }
-            state.dailyPhotoCount = Number(state.dailyPhotoCount || 0) + 1;
-
-            const monday = new Date(now);
-            monday.setHours(0, 0, 0, 0);
-            monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-            const weekKey = monday.toISOString().slice(0, 10);
-            if (state.weekKey !== weekKey) {
-                state.weekKey = weekKey;
-                state.weekDone = [];
-                state.weekClaimed = [];
-                state.weekPhotoCount = 0;
-                state.weekVisitDays = [];
-                state.weekAdCount = 0;
-                state.weekRewards = {};
-            }
-            if (now.getDay() === 5 || now.getDay() === 6 || now.getDay() === 0) {
-                state.weekPhotoCount = Number(state.weekPhotoCount || 0) + 1;
-                state.weekDone = Array.isArray(state.weekDone) ? state.weekDone : [];
-                [['weekly_gen', 2], ['weekly_gen5', 5], ['weekly_gen10', 10], ['weekly_gen15', 15]].forEach(([id, target]) => {
-                    if (state.weekPhotoCount >= target && !state.weekDone.includes(id)) state.weekDone.push(id);
-                });
-            }
-
-            if (Date.now() < new Date('2027-01-04T00:00:00').getTime()) {
-                state.newyearGenerations = Number(state.newyearGenerations || 0) + 1;
-                if (state.newyearDailyKey !== dayKey) {
-                    state.newyearDailyKey = dayKey;
-                    state.newyearDailyGenerations = 0;
-                    state.newyearDailyAdCount = 0;
-                    state.newyearDailyVisitCount = 0;
-                    state.newyearDailyDone = [];
-                    state.newyearDailyClaimed = [];
-                    state.newyearDailyRewards = {};
-                    state.newyearDailyLinks = [];
-                }
-                state.newyearDailyGenerations = Number(state.newyearDailyGenerations || 0) + 1;
-                state.pendingRewards = state.pendingRewards || {};
-                [
-                    ['newyearGenerationRewarded', 'newyear_gen3', 3, 25],
-                    ['newyearGeneration5Rewarded', 'newyear_gen5', 5, 25],
-                    ['newyearGeneration10Rewarded', 'newyear_gen10', 10, 50],
-                    ['newyearGeneration15Rewarded', 'newyear_gen15', 15, 75],
-                    ['newyearGeneration20Rewarded', 'newyear_gen20', 20, 100]
-                ].forEach(([flag, id, target, reward]) => {
-                    if (state.newyearGenerations >= target && !state[flag]) {
-                        state[flag] = true;
-                        state.pendingRewards[id] = reward;
-                    }
-                });
-            }
-
-            localStorage.setItem(key, JSON.stringify(state));
-        }
-
         function checkStatus() {
             if (!pendingRequest) return;
 
@@ -718,8 +638,7 @@
                         violationModal.style.display = 'flex';
                         backToMenu.style.display = 'block';
                     } else if (rowData.W) {
-                        recordSuccessfulGeneration();
-                        let imageUrl = rowData.W;
+let imageUrl = rowData.W;
 
                         if (imageUrl.includes('drive.google.com/file/d/')) {
                             const fileId = imageUrl.match(/\/d\/(.*?)\//)[1];
