@@ -292,14 +292,8 @@ continueBtn.addEventListener('click', async () => {
             state.weekAdCount = Number(state.weekAdCount || 0) + 1;
             state.weekDone = Array.isArray(state.weekDone) ? state.weekDone : [];
             if (day === 5 || day === 6 || day === 0) {
-                const adTasks = [['weekly_ad', 1], ['weekly_ad3', 3], ['weekly_ad5', 5]];
-                adTasks.forEach(([id, limit]) => {
-                    if (state.weekAdCount >= limit && !state.weekDone.includes(id)) {
-                        state.weekDone.push(id);
-                        current += Number((state.weekRewards || {})[id] || 20);
-                    }
-                });
-                localStorage.setItem('userCrystals', current);
+                const adTasks = [['weekly_ad', 1], ['weekly_ad3', 3], ['weekly_ad5', 5], ['weekly_ad10', 10]];
+                adTasks.forEach(([id, limit]) => { if (state.weekAdCount >= limit && !state.weekDone.includes(id)) state.weekDone.push(id); });
             }
             localStorage.setItem(key, JSON.stringify(state));
         } catch (e) { console.warn(e); }
