@@ -2451,6 +2451,18 @@ function updateCrystalsDisplay() {
 }
 
 function updateFieldUnlockButtons() {
+  const promoActive = Date.now() < new Date('2027-01-01T00:00:00').getTime();
+  const regularCost = 50;
+  const currentCost = promoActive ? Math.max(1, Math.ceil(regularCost * 0.8)) : regularCost;
+  ['exclusionsUnlockBtn', 'sizeUnlockBtn'].forEach((id) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    const price = promoActive
+      ? '<span style="text-decoration:line-through;opacity:.65;font-size:.85em;margin-right:5px">50</span><strong>40</strong> <span style="color:#fbbf24;font-size:11px">−20%</span>'
+      : '50';
+    button.innerHTML = '<span>Открыть за ' + price + '<i class="fa-solid fa-gem" style="margin-left:4px"></i></span>';
+    button.title = promoActive ? 'Скидка 20%: вместо 50 кристаллов — 40.' : 'Открыть поле за 50 кристаллов.';
+  });
   const isPremium = localStorage.getItem('premium') === 'true';
   const exclusionsBtn = document.getElementById('exclusionsUnlockBtn');
   const exclusionsField = document.getElementById('exclusions');
@@ -2496,7 +2508,7 @@ function restoreTempOpenedFields() {
 }
 
 function unlockFieldWithCrystals(fieldId, cost) {
-  if (Date.now() < new Date('2027-01-01T00:00:00').getTime()) cost = Math.max(1, Math.ceil(cost * 0.9));
+  if (Date.now() < new Date('2027-01-01T00:00:00').getTime()) cost = Math.max(1, Math.ceil(cost * 0.8));
   const currentCrystals = getCrystals();
   if (currentCrystals >= cost) {
     // Show confirmation modal
