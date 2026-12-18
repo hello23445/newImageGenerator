@@ -123,11 +123,12 @@ function crnWeeklyTaskProgress(taskId, progressKey, target, reward) {
     const key='crnPhotoAITasksV1', state=JSON.parse(localStorage.getItem(key)||'{}');
     const now=new Date(), monday=new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate()-((now.getDay()+6)%7));
     const weekKey=monday.toISOString().slice(0,10), day=now.getDay();
-    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;}
+    if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;state.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_ad:15+Math.floor(Math.random()*36),weekly_visit:30+Math.floor(Math.random()*71)};}
+    if(!state.weekRewards)state.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_ad:15+Math.floor(Math.random()*36),weekly_visit:30+Math.floor(Math.random()*71)};
     if(day!==5&&day!==6&&day!==0)return;
     state[progressKey]=Number(state[progressKey]||0)+1;
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
-    if(state[progressKey]>=target&&!state.weekDone.includes(taskId)){state.weekDone.push(taskId);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+reward));}
+    if(state[progressKey]>=target&&!state.weekDone.includes(taskId)){state.weekDone.push(taskId);const payout=Number(state.weekRewards?.[taskId]||reward);localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+payout));}
     localStorage.setItem(key,JSON.stringify(state));
   } catch(e){console.warn(e);}
 }
@@ -140,7 +141,7 @@ window.addEventListener('load', () => {
     state.weekVisitDays=Array.isArray(state.weekVisitDays)?state.weekVisitDays:[];
     const today=now.toISOString().slice(0,10); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
-    if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit')){state.weekDone.push('weekly_visit');localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+15));}
+    if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit')){state.weekDone.push('weekly_visit');localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+Number(state.weekRewards?.weekly_visit||30)));}
     localStorage.setItem(key,JSON.stringify(state));
   } catch(e){console.warn(e);}
 
