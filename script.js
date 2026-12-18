@@ -140,7 +140,7 @@ window.addEventListener('load', () => {
     const weekKey=monday.toISOString().slice(0,10);
     if(state.weekKey!==weekKey){state.weekKey=weekKey;state.weekDone=[];state.weekClaimed=[];state.weekPhotoCount=0;state.weekVisitDays=[];state.weekAdCount=0;state.weekRewards={};}
     state.weekVisitDays=Array.isArray(state.weekVisitDays)?state.weekVisitDays:[];
-    const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);if(state.dailyKey!==today){state.dailyKey=today;state.dailyDone=[];state.dailyClaimed=[];state.dailyPhotoCount=0;state.dailyAdCount=0;state.dailyVisitCount=0;state.dailyRewards={}}state.dailyVisitCount=1;
+    const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'); if((now.getDay()===5||now.getDay()===6||now.getDay()===0)&&!state.weekVisitDays.includes(today))state.weekVisitDays.push(today);if(state.dailyKey!==today){state.dailyKey=today;state.dailyDone=[];state.dailyClaimed=[];state.dailyPhotoCount=0;state.dailyAdCount=0;state.dailyVisitCount=0;state.dailyRewards={}}state.dailyVisitCount=1;if(Date.now()<new Date('2027-01-04T00:00:00').getTime()){if(state.newyearDailyKey!==today){state.newyearDailyKey=today;state.newyearDailyGenerations=0;state.newyearDailyAdCount=0;state.newyearDailyVisitCount=0;state.newyearDailyDone=[];state.newyearDailyClaimed=[];state.newyearDailyRewards={};state.newyearDailyLinks=[];}state.newyearDailyVisitCount=1;}
     state.weekDone=Array.isArray(state.weekDone)?state.weekDone:[];
     if(state.weekVisitDays.length>=3&&!state.weekDone.includes('weekly_visit'))state.weekDone.push('weekly_visit');
     localStorage.setItem(key,JSON.stringify(state));
@@ -161,6 +161,9 @@ window.addEventListener('load', () => {
             const state = JSON.parse(localStorage.getItem(key) || '{}');
             if (Date.now() < new Date('2027-01-04T00:00:00').getTime()) {
               state.newyearGenerations = Number(state.newyearGenerations || 0) + 1;
+              const dayKey=(new Date()).getFullYear()+'-'+String((new Date()).getMonth()+1).padStart(2,'0')+'-'+String((new Date()).getDate()).padStart(2,'0');
+              if(state.newyearDailyKey!==dayKey){state.newyearDailyKey=dayKey;state.newyearDailyGenerations=0;state.newyearDailyAdCount=0;state.newyearDailyVisitCount=0;state.newyearDailyDone=[];state.newyearDailyClaimed=[];state.newyearDailyRewards={};state.newyearDailyLinks=[];}
+              state.newyearDailyGenerations=Number(state.newyearDailyGenerations||0)+1;
               state.pendingRewards=state.pendingRewards||{};
                const goals=[['newyearGenerationRewarded','newyear_gen3',3,25],['newyearGeneration5Rewarded','newyear_gen5',5,25],['newyearGeneration10Rewarded','newyear_gen10',10,50],['newyearGeneration15Rewarded','newyear_gen15',15,75],['newyearGeneration20Rewarded','newyear_gen20',20,100]];
                goals.forEach(([flag,id,target,reward])=>{if(state.newyearGenerations>=target&&!state[flag]){state[flag]=true;state.pendingRewards[id]=reward;}});
