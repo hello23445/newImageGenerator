@@ -2460,7 +2460,7 @@ function updateFieldUnlockButtons() {
     const button = document.getElementById(id);
     if (!button) return;
     const price = promoActive
-      ? '<span style="text-decoration:line-through;opacity:.65;font-size:.85em;margin-right:5px">50</span><strong>20</strong> <span style="color:#fbbf24;font-size:11px">−60%</span>'
+      ? '<strong>20</strong><span style="color:#fbbf24;font-size:11px;margin-left:2px">(-60%)</span> <span style="text-decoration:line-through;opacity:.65;font-size:.85em">(50)</span>'
       : '50';
     button.innerHTML = '<span>Открыть за ' + price + '<i class="fa-solid fa-gem" style="margin-left:4px"></i></span>';
     button.title = promoActive ? 'Скидка 60%: вместо 50 кристаллов — 20.' : 'Открыть поле за 50 кристаллов.';
