@@ -807,6 +807,14 @@ function renderTasks(){
  weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>taskRow(t[1],t[2],(s.weekDone||[]).includes(t[0]),'<span style="font-size:11px;color:#94a3b8">'+((s.weekDone||[]).includes(t[0])?'Выполнено':'Задание доступно')+'</span>')).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';
 }
 renderTasks();
+const crystalPromoActive=Date.now()<new Date('2027-01-01T00:00:00').getTime();
+if(!crystalPromoActive)products.forEach(item=>{item.price=Math.round(item.price*1.25)});
+document.addEventListener('DOMContentLoaded',()=>{
+ const promo=document.getElementById('newYearPromo');if(promo)promo.style.display=crystalPromoActive?'block':'none';
+ const rewardLabel=crystalPromoActive?'+40':'+25';
+ document.querySelectorAll('.ad-center').forEach(el=>el.innerHTML='<i class="fa-solid fa-circle-play"></i> Получить '+rewardLabel+' кристаллов');
+ const modalTitle=document.querySelector('#adModalOverlay .modal-title');if(modalTitle)modalTitle.textContent='Хотите получить '+rewardLabel+' кристаллов за просмотр рекламы?';
+});
 function generateCards() {
     shop.innerHTML = '';
     
