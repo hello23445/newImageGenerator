@@ -725,10 +725,6 @@ function closeMessageModal() { document.getElementById('messageModalOverlay').cl
         </a>
     </div>
 
-    <div style="text-align: center; margin: 28px 0 20px 0;">
-        <h1 style="font-size: 26px; font-weight: 850; color: #ffffff; letter-spacing: -0.5px; margin-bottom: 6px;">Кристаллы</h1>
-    </div>
-
     <section id="newYearPromo" style="max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid rgba(250,204,21,.35);border-radius:18px;background:linear-gradient(135deg,rgba(120,53,15,.28),rgba(30,41,59,.82))">
       <div style="font-size:12px;font-weight:900;letter-spacing:.08em;color:#fbbf24;text-align:center">🎄 НОВОГОДНЯЯ АКЦИЯ · ДО 01.01.2027</div>
       <div style="text-align:center;font-size:19px;font-weight:900;margin:8px 0;color:#fff">Скидки к Новому году</div>
@@ -738,11 +734,15 @@ function closeMessageModal() { document.getElementById('messageModalOverlay').cl
         <div style="grid-column:1/-1;padding:10px;border-radius:12px;background:rgba(255,255,255,.07)"><b style="color:#fbbf24">+40 💎</b><div style="font-size:12px">за просмотр рекламы вместо 25</div></div>
       </div><div style="font-size:11px;color:#cbd5e1;text-align:center;margin-top:8px">Акция действует до 01.01.2027.</div>
     </section>
+    <div style="text-align: center; margin: 28px 0 20px 0;">
+        <h1 style="font-size: 26px; font-weight: 850; color: #ffffff; letter-spacing: -0.5px; margin-bottom: 6px;">Кристаллы</h1>
+    </div>
+
     <div class="grid" id="shop"></div>
     <section id="seasonalTasks" style="max-width:760px;margin:24px auto 20px;padding:16px;border:1px solid rgba(56,189,248,.24);border-radius:18px;background:rgba(13,22,41,.78)">
       <h2 style="font-size:18px;margin-bottom:5px"><i class="fa-solid fa-gift"></i> Новогодние задания</h2><p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Выполните задания до 03.01.2027 включительно.</p>
       <div id="seasonalTaskList" style="display:grid;gap:9px"></div>
-      <h3 style="font-size:16px;margin:18px 0 5px"><i class="fa-solid fa-calendar-week"></i> Еженедельные задания</h3><p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Появляются в пятницу и доступны до конца воскресенья. В понедельник прогресс сбрасывается.</p>
+      <h3 style="font-size:16px;margin:18px 0 5px"><i class="fa-solid fa-calendar-week"></i> Ежедневные задания</h3><p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Каждый день появляются новые задания. Прогресс и награды обновляются ежедневно.</p>
       <div id="weeklyTaskList" style="display:grid;gap:9px"></div>
     </section>
 </div>
@@ -789,9 +789,12 @@ const LINK_TASKS=[{id:'subscribe_news',title:'Подписаться на кан
 function taskState(){try{return JSON.parse(localStorage.getItem(TASK_KEY)||'{}')}catch(e){return {}}}
 function taskSave(s){localStorage.setItem(TASK_KEY,JSON.stringify(s))}
 function taskReward(n){localStorage.setItem('userCrystals',String(Number(localStorage.getItem('userCrystals')||0)+n));updateCrystalCounter()}
+function localDayKey(date=new Date()){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function ensureDailyTaskState(s){const key=localDayKey();if(s.dailyKey!==key){s.dailyKey=key;s.dailyDone=[];s.dailyClaimed=[];s.dailyPhotoCount=0;s.dailyAdCount=0;s.dailyVisitCount=0;s.dailyRewards={}}s.dailyDone=Array.isArray(s.dailyDone)?s.dailyDone:[];s.dailyClaimed=Array.isArray(s.dailyClaimed)?s.dailyClaimed:[];s.dailyRewards=s.dailyRewards||{};return s}
 function claimTaskReward(id,scope='seasonal'){
  const s=taskState();let amount=0;
- if(scope==='weekly'){s.weekClaimed=Array.isArray(s.weekClaimed)?s.weekClaimed:[];if(s.weekClaimed.includes(id)||!(s.weekDone||[]).includes(id))return;amount=Number(s.weekRewards?.[id]||0);s.weekClaimed.push(id)}
+ if(scope==='daily'){ensureDailyTaskState(s);if(s.dailyClaimed.includes(id)||!s.dailyDone.includes(id))return;amount=Number(s.dailyRewards[id]||0);s.dailyClaimed.push(id)}
+ else if(scope==='weekly'){s.weekClaimed=Array.isArray(s.weekClaimed)?s.weekClaimed:[];if(s.weekClaimed.includes(id)||!(s.weekDone||[]).includes(id))return;amount=Number(s.weekRewards?.[id]||0);s.weekClaimed.push(id)}
  else{s.pendingRewards=s.pendingRewards||{};amount=Number(s.pendingRewards[id]||0);if(!amount)return;delete s.pendingRewards[id];s[id+'Claimed']=true}
  if(amount>0){taskReward(amount);taskSave(s);renderTasks()}
 }
@@ -805,18 +808,20 @@ function renderTasks(){
  const n=Number(s.newyearGenerations||0),seasonDefs=[['newyear_gen3','Сгенерировать 3 фото',25,3,'fa-image'],['newyear_gen5','Сгенерировать 5 фото',25,5,'fa-images'],['newyear_gen10','Сгенерировать 10 фото',50,10,'fa-photo-film'],['newyear_gen15','Сгенерировать 15 фото',75,15,'fa-layer-group'],['newyear_gen20','Сгенерировать 20 фото',100,20,'fa-wand-magic-sparkles']];
  let html='';seasonDefs.forEach(([id,title,reward,target,icon])=>{const ready=n>=target;if(ready&&!s[id+'Claimed']&&!s.pendingRewards[id]){const legacyFlag=id==='newyear_gen3'?'newyearGenerationRewarded':id==='newyear_gen5'?'newyearGeneration5Rewarded':id==='newyear_gen10'?'newyearGeneration10Rewarded':id==='newyear_gen15'?'newyearGeneration15Rewarded':'newyearGeneration20Rewarded';if(s[legacyFlag])s[id+'Claimed']=true;else s.pendingRewards[id]=reward;}html+=taskRow(title+' · '+Math.min(target,n)+'/'+target,reward,taskButton(id,ready),icon)});
  LINK_TASKS.forEach(t=>{if(s[t.id]&&!s.pendingRewards['link_'+t.id])s['link_'+t.id+'Claimed']=true;html+=taskRow(t.title,t.reward,s[t.id]?taskButton('link_'+t.id,true):'<button onclick="openAndCompleteTask(\''+t.id+'\')" style="border:0;border-radius:10px;padding:9px 11px;background:#2563eb;color:white;font-weight:800">'+t.action+'</button>','fa-rocket')});season.innerHTML=html;
- const now=new Date(),day=now.getDay(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((day+6)%7));const key=monday.toISOString().slice(0,10);
- if(s.weekKey!==key){s.weekKey=key;s.weekDone=[];s.weekClaimed=[];s.weekPhotoCount=0;s.weekAdCount=0;s.weekVisitDays=[];s.weekRewards={}}
- const rewardDefaults={weekly_gen:5+Math.floor(Math.random()*26),weekly_gen5:15+Math.floor(Math.random()*36),weekly_gen10:30+Math.floor(Math.random()*71),weekly_gen15:40+Math.floor(Math.random()*61),weekly_ad:15+Math.floor(Math.random()*36),weekly_ad3:15+Math.floor(Math.random()*36),weekly_ad5:30+Math.floor(Math.random()*71),weekly_ad10:50+Math.floor(Math.random()*101),weekly_visit:30+Math.floor(Math.random()*71)};
- s.weekRewards=s.weekRewards||{};Object.keys(rewardDefaults).forEach(k=>{if(!s.weekRewards[k])s.weekRewards[k]=rewardDefaults[k]});s.weekDone=Array.isArray(s.weekDone)?s.weekDone:[];s.weekClaimed=Array.isArray(s.weekClaimed)?s.weekClaimed:[];
- const pc=Number(s.weekPhotoCount||0),ac=Number(s.weekAdCount||0),vc=(s.weekVisitDays||[]).length,defs=[['weekly_gen','Сгенерировать 2 фото',2,pc,'fa-image'],['weekly_gen5','Сгенерировать 5 фото',5,pc,'fa-images'],['weekly_gen10','Сгенерировать 10 фото',10,pc,'fa-photo-film'],['weekly_gen15','Сгенерировать 15 фото',15,pc,'fa-layer-group'],['weekly_ad','Посмотреть 1 рекламу',1,ac,'fa-circle-play'],['weekly_ad3','Посмотреть 3 рекламы',3,ac,'fa-play-circle'],['weekly_ad5','Посмотреть 5 реклам',5,ac,'fa-clapperboard'],['weekly_ad10','Посмотреть 10 реклам',10,ac,'fa-tv'],['weekly_visit','Открыть приложение 3 дня',3,vc,'fa-calendar-check']];
- weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>{const ready=t[3]>=t[2];if(ready&&!s.weekDone.includes(t[0]))s.weekDone.push(t[0]);return taskRow(t[1]+' · '+Math.min(t[2],t[3])+'/'+t[2],s.weekRewards[t[0]],taskButton(t[0],ready,'weekly'),t[4])}).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';taskSave(s)
+ ensureDailyTaskState(s);
+  const pool=[['daily_photo1','Сгенерировать 1 фото',1,Number(s.dailyPhotoCount||0),'fa-image',15],['daily_photo3','Сгенерировать 3 фото',3,Number(s.dailyPhotoCount||0),'fa-images',30],['daily_photo5','Сгенерировать 5 фото',5,Number(s.dailyPhotoCount||0),'fa-photo-film',45],['daily_ad1','Посмотреть 1 рекламу',1,Number(s.dailyAdCount||0),'fa-circle-play',15],['daily_ad2','Посмотреть 2 рекламы',2,Number(s.dailyAdCount||0),'fa-clapperboard',25],['daily_ad3','Посмотреть 3 рекламы',3,Number(s.dailyAdCount||0),'fa-tv',35],['daily_visit','Открыть приложение сегодня',1,Number(s.dailyVisitCount||0),'fa-calendar-check',20]];
+  const seed=Math.floor(new Date(s.dailyKey+'T00:00:00').getTime()/86400000),chosen=[pool[seed%pool.length],pool[(seed+2)%pool.length],pool[(seed+4)%pool.length]];
+  chosen.forEach(t=>{const [id,title,target,progress,icon,reward]=t;s.dailyRewards[id]=reward;if(progress>=target&&!s.dailyDone.includes(id))s.dailyDone.push(id)});
+  weekly.innerHTML=chosen.map(t=>{const [id,title,target,progress,icon,reward]=t;return taskRow(title+' · '+Math.min(target,progress)+'/'+target,reward,taskButton(id,progress>=target,'daily'),icon)}).join('');
+  const dailyTitle=weekly.previousElementSibling;if(dailyTitle)dailyTitle.innerHTML='<i class="fa-solid fa-calendar-day"></i> Ежедневные задания';
+  const dailyDescription=dailyTitle?.nextElementSibling;if(dailyDescription)dailyDescription.textContent='Каждый день появляются новые задания. Прогресс и награды обновляются ежедневно.';
+  taskSave(s)
 }
 window.claimTaskReward=claimTaskReward;window.openAndCompleteTask=openAndCompleteTask;
 renderTasks();
 
 const crystalPromoActive=Date.now()<new Date('2027-01-01T00:00:00').getTime();
-if (crystalPromoActive) products.forEach(item => { item.price = Math.max(1, Math.round((item.price / 0.8) * 0.7)); });
+if (crystalPromoActive) products.forEach(item => { item.originalPrice = item.price; item.price = Math.max(1, Math.round(item.originalPrice * 0.7)); });
 
 document.addEventListener('DOMContentLoaded',()=>{
  const promo=document.getElementById('newYearPromo');if(promo)promo.style.display=crystalPromoActive?'block':'none';
