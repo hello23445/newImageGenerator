@@ -822,6 +822,7 @@ function renderTasks(){
  s.newyearDailyDone=Array.isArray(s.newyearDailyDone)?s.newyearDailyDone:[];
  s.newyearDailyClaimed=Array.isArray(s.newyearDailyClaimed)?s.newyearDailyClaimed:[];
  s.newyearDailyRewards=s.newyearDailyRewards||{};
+ s.newyearDailyLinks=Array.isArray(s.newyearDailyLinks)?s.newyearDailyLinks:[];
  const seasonalPool=[
   {id:'ny_gen',type:'photo',title:'Сгенерировать 3 фото',target:3,progress:Number(s.newyearDailyGenerations||0),reward:30,icon:'fa-images'},
   {id:'ny_ad',type:'ad',title:'Посмотреть 2 рекламы',target:2,progress:Number(s.newyearDailyAdCount||0),reward:25,icon:'fa-circle-play'},
