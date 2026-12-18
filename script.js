@@ -2453,7 +2453,6 @@ function updateCrystalsDisplay() {
 function updateFieldUnlockButtons() {
   const promoActive = Date.now() < new Date('2027-01-01T00:00:00').getTime();
   const regularCost = 50;
-  const currentCost = promoActive ? Math.max(1, Math.ceil(regularCost * 0.8)) : regularCost;
   ['exclusionsUnlockBtn', 'sizeUnlockBtn'].forEach((id) => {
     const button = document.getElementById(id);
     if (!button) return;
