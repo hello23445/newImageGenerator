@@ -280,7 +280,7 @@ continueBtn.addEventListener('click', async () => {
     let attempts = 3; // Можно оставить логику с длительностью, если нужно
     if (localStorage.getItem('fromCrystals') === 'true'){
         let current = Number(localStorage.getItem('userCrystals')) || 0;
-        current += 40;
+        current += (Date.now() < new Date('2027-01-01T00:00:00').getTime() ? 40 : 25);
         localStorage.setItem('userCrystals', current);
         try {
             const key = 'crnPhotoAITasksV1';
