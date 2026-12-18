@@ -290,9 +290,10 @@ continueBtn.addEventListener('click', async () => {
             const weekKey = monday.toISOString().slice(0,10);
             if (state.weekKey !== weekKey) { state.weekKey = weekKey; state.weekDone = []; state.weekAdCount = 0; }
             state.weekAdCount = Number(state.weekAdCount || 0) + 1;
-            if (state.weekAdCount >= 1 && !state.weekDone.includes('weekly_ad')) {
+            if ((day === 5 || day === 6 || day === 0) && state.weekAdCount >= 1 && !state.weekDone.includes('weekly_ad')) {
                 state.weekDone.push('weekly_ad');
-                current += 0;
+                current += 30;
+                localStorage.setItem('userCrystals', current);
             }
             localStorage.setItem(key, JSON.stringify(state));
         } catch (e) { console.warn(e); }
