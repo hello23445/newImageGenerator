@@ -802,8 +802,9 @@ function renderTasks(){
  LINK_TASKS.forEach(t=>html+=taskRow(t.title,t.reward,!!s[t.id],s[t.id]?'<b style="color:#34d399">Выполнено</b>':'<button onclick="openAndCompleteTask(\''+t.id+'\')" style="border:0;border-radius:10px;padding:9px 11px;background:#2563eb;color:white;font-weight:800">'+t.action+'</button>'));
  season.innerHTML=html;
  const now=new Date(),day=now.getDay(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(now.getDate()-((day+6)%7));const key=monday.toISOString().slice(0,10);
- if(s.weekKey!==key){s.weekKey=key;s.weekDone=[];taskSave(s)}
- const defs=[['weekly_gen','Сгенерировать 2 фото',20,Math.min(2,Number(s.weekPhotoCount||0))+'/2'],['weekly_ad','Посмотреть рекламу 1 раз',30,Math.min(1,Number(s.weekAdCount||0))+'/1'],['weekly_visit','Открыть приложение 3 дня',15,Math.min(3,(s.weekVisitDays||[]).length)+'/3']];
+ if(s.weekKey!==key){s.weekKey=key;s.weekDone=[];s.weekPhotoCount=0;s.weekAdCount=0;s.weekVisitDays=[];s.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_ad:15+Math.floor(Math.random()*36),weekly_visit:30+Math.floor(Math.random()*71)};taskSave(s)}
+ if(!s.weekRewards)s.weekRewards={weekly_gen:5+Math.floor(Math.random()*26),weekly_ad:15+Math.floor(Math.random()*36),weekly_visit:30+Math.floor(Math.random()*71)};
+ const defs=[['weekly_gen','Сгенерировать 2 фото',s.weekRewards.weekly_gen,Math.min(2,Number(s.weekPhotoCount||0))+'/2'],['weekly_ad','Посмотреть рекламу 1 раз',s.weekRewards.weekly_ad,Math.min(1,Number(s.weekAdCount||0))+'/1'],['weekly_visit','Открыть приложение 3 дня',s.weekRewards.weekly_visit,Math.min(3,(s.weekVisitDays||[]).length)+'/3']];
  weekly.innerHTML=(day===5||day===6||day===0)?defs.map(t=>taskRow(t[1]+' · '+t[3],t[2],(s.weekDone||[]).includes(t[0]),'<span style="font-size:11px;color:#94a3b8">'+((s.weekDone||[]).includes(t[0])?'Выполнено':'В процессе')+'</span>')).join(''):'<div style="font-size:12px;color:#94a3b8">Новые задания появятся в пятницу.</div>';
 }
 renderTasks();
